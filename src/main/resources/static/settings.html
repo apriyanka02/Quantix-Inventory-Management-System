@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="/js/runtime-config.js?v=1"></script>
+    <script src="/js/api-config.js?v=1"></script>
+    <title>Settings - Quantix Inventory</title>
+
+    <!-- DNS Prefetch & Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome & Lucide Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="/css/sidebar.css">
+    <link rel="stylesheet" href="/css/header.css">
+    <link rel="stylesheet" href="/css/settings.css?v=201">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- SIDEBAR -->
+        <div id="sidebar-container"></div>
+        <script src="/js/sidebar-loader.js?v=103"></script>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <!-- STANDARDIZED HEADER -->
+            <header class="top-header">
+                <div class="header-titles">
+                    <h2>Settings</h2>
+                    <p>Manage your account and application preferences.</p>
+                </div>
+                <div class="header-actions">
+                    <div class="header-search">
+                        <span class="search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+                        <input type="text" id="mainSearch" placeholder="Search settings...">
+                    </div>
+                    <button class="icon-btn outline" title="Filter" id="headerFilterBtn"><i class="fa-solid fa-filter"></i></button>
+                    <button class="icon-btn outline" title="Download" id="downloadBtn"><i class="fa-solid fa-download"></i></button>
+                    <button class="icon-btn outline" id="themeToggleBtn" title="Toggle Theme">
+                        <i data-lucide="sun" id="themeIcon"></i>
+                    </button>
+                    <div class="notification-wrapper">
+                        <button class="icon-btn outline" id="notifBtn" title="Notifications">
+                            <i data-lucide="bell"></i>
+                            <span class="notif-badge" id="headerNotifBadge" style="display: none;">0</span>
+                        </button>
+                        <div class="dropdown-menu notif-dropdown" id="notifDropdown">
+                            <div class="dropdown-header">
+                                <span>Notifications</span>
+                                <button type="button" class="mark-all-read-link" id="headerMarkAllRead">Mark all as read</button>
+                            </div>
+                            <div class="notif-list-container" id="headerNotifList"></div>
+                            <div class="dropdown-footer">
+                                <a href="notifications.html" class="view-all-notif-link">View All Notifications</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="profile-wrapper">
+                        <button class="profile-btn" id="profileBtn">
+                            <div class="profile-avatar"><i class="fa-solid fa-user"></i></div>
+                            <span>Admin</span>
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </button>
+                        <div class="dropdown-menu profile-dropdown" id="profileDropdown">
+                            <div class="dropdown-item"><i class="fa-regular fa-user"></i> My Profile</div>
+                            <a href="settings.html" class="dropdown-item"><i class="fa-solid fa-gear"></i> Settings</a>
+                            <div class="dropdown-divider"></div>
+                            <a href="login.html" class="dropdown-item text-danger"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- SETTINGS 3-COLUMN LAYOUT -->
+            <div class="settings-container">
+                <!-- COLUMN 1: NAVIGATION TABS -->
+                <aside class="settings-nav-card">
+                    <button class="settings-nav-item active" data-tab="account">
+                        <i data-lucide="user"></i>
+                        <span class="nav-label">Account</span>
+                        <i data-lucide="chevron-right" class="nav-chevron"></i>
+                    </button>
+                    <button class="settings-nav-item" data-tab="notifications">
+                        <i data-lucide="bell"></i>
+                        <span class="nav-label">Notifications</span>
+                        <i data-lucide="chevron-right" class="nav-chevron"></i>
+                    </button>
+                    <button class="settings-nav-item" data-tab="appearance">
+                        <i data-lucide="palette"></i>
+                        <span class="nav-label">Appearance</span>
+                        <i data-lucide="chevron-right" class="nav-chevron"></i>
+                    </button>
+                    <button class="settings-nav-item" data-tab="security">
+                        <i data-lucide="shield"></i>
+                        <span class="nav-label">Security</span>
+                        <i data-lucide="chevron-right" class="nav-chevron"></i>
+                    </button>
+                    <button class="settings-nav-item" data-tab="integrations">
+                        <i data-lucide="link"></i>
+                        <span class="nav-label">Integrations</span>
+                        <i data-lucide="chevron-right" class="nav-chevron"></i>
+                    </button>
+                    <button class="settings-nav-item" data-tab="company">
+                        <i data-lucide="building"></i>
+                        <span class="nav-label">Company</span>
+                        <i data-lucide="chevron-right" class="nav-chevron"></i>
+                    </button>
+                </aside>
+
+                <!-- COLUMN 2: MAIN SETTINGS CARD -->
+                <section class="settings-main-card">
+                    <!-- TAB 1: ACCOUNT SETTINGS (Default / Active) -->
+                    <div class="settings-tab-content active" id="tab-account">
+                        <div class="settings-card-header">
+                            <div class="settings-card-titles">
+                                <h3>Account Settings</h3>
+                                <p>Update your personal information and account details.</p>
+                            </div>
+                            <button type="button" class="save-changes-btn" id="saveAccountBtn">
+                                <i data-lucide="save"></i> Save Changes
+                            </button>
+                        </div>
+
+                        <!-- SECTION 1: Profile Information -->
+                        <div class="settings-section">
+                            <div class="settings-section-title">Profile Information</div>
+                            <div class="form-group">
+                                <label for="settingFullName">Full Name</label>
+                                <input type="text" id="settingFullName" class="form-control" value="Admin" placeholder="Enter full name">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="settingEmail">Email Address</label>
+                                <input type="email" id="settingEmail" class="form-control" value="admin@quantix.com" readonly title="Email cannot be changed directly">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="settingRole">Role</label>
+                                <div class="custom-select-wrapper">
+                                    <select id="settingRole" class="form-control">
+                                        <option value="Administrator" selected>Administrator</option>
+                                        <option value="Inventory Manager">Inventory Manager</option>
+                                        <option value="Staff Member">Staff Member</option>
+                                        <option value="Viewer">Viewer</option>
+                                    </select>
+                                    <i data-lucide="chevron-down" class="select-chevron"></i>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="settingPhone">Phone Number</label>
+                                <input type="tel" id="settingPhone" class="form-control" placeholder="Enter phone number">
+                            </div>
+                        </div>
+
+                        <!-- SECTION 2: Change Password -->
+                        <div class="settings-section">
+                            <div class="settings-section-title">Change Password</div>
+                            <p class="settings-section-desc">Keep your account secure with a strong password.</p>
+
+                            <div class="form-group">
+                                <label for="currentPassword">Current Password</label>
+                                <div class="password-input-wrapper">
+                                    <input type="password" id="currentPassword" class="form-control" placeholder="Enter current password" autocomplete="current-password">
+                                    <button type="button" class="password-toggle-btn" title="Toggle password visibility">
+                                        <i data-lucide="eye-off"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="newPassword">New Password</label>
+                                <div class="password-input-wrapper">
+                                    <input type="password" id="newPassword" class="form-control" placeholder="Enter new password" autocomplete="new-password">
+                                    <button type="button" class="password-toggle-btn" title="Toggle password visibility">
+                                        <i data-lucide="eye-off"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="confirmPassword">Confirm New Password</label>
+                                <div class="password-input-wrapper">
+                                    <input type="password" id="confirmPassword" class="form-control" placeholder="Confirm new password" autocomplete="new-password">
+                                    <button type="button" class="password-toggle-btn" title="Toggle password visibility">
+                                        <i data-lucide="eye-off"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- NEED HELP BANNER -->
+                        <div class="help-banner">
+                            <div class="help-left">
+                                <div class="help-icon">
+                                    <i data-lucide="shield"></i>
+                                </div>
+                                <div class="help-text">
+                                    <h4>Need help?</h4>
+                                    <p>If you're experiencing any issues with your account, please contact our support team.</p>
+                                </div>
+                            </div>
+                            <button type="button" class="contact-support-btn" id="contactSupportBtn">
+                                <i data-lucide="headphones"></i> Contact Support
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: NOTIFICATIONS TAB -->
+                    <div class="settings-tab-content" id="tab-notifications">
+                        <div class="settings-card-header">
+                            <div class="settings-card-titles">
+                                <h3>Notification Channels</h3>
+                                <p>Manage alert channels and notification delivery methods.</p>
+                            </div>
+                            <button type="button" class="save-changes-btn" onclick="showToast('Notification channels updated.', 'success')">
+                                <i data-lucide="save"></i> Save Changes
+                            </button>
+                        </div>
+
+                        <div class="settings-section">
+                            <div class="settings-section-title">Delivery Channels</div>
+                            <div class="pref-list" style="margin-top: 14px;">
+                                <div class="pref-item">
+                                    <div class="pref-info">
+                                        <i data-lucide="mail" class="pref-icon"></i>
+                                        <div class="pref-text">
+                                            <h5>Email Digest</h5>
+                                            <p>Send daily summary of inventory and low stock alerts</p>
+                                        </div>
+                                    </div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                                <div class="pref-item">
+                                    <div class="pref-info">
+                                        <i data-lucide="volume-2" class="pref-icon"></i>
+                                        <div class="pref-text">
+                                            <h5>Audio Notifications</h5>
+                                            <p>Play sound alert when critical order or low stock alert arrives</p>
+                                        </div>
+                                    </div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                                <div class="pref-item">
+                                    <div class="pref-info">
+                                        <i data-lucide="monitor" class="pref-icon"></i>
+                                        <div class="pref-text">
+                                            <h5>Desktop Push Alerts</h5>
+                                            <p>Show native browser alerts for urgent supplier or transfer updates</p>
+                                        </div>
+                                    </div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 3: APPEARANCE TAB -->
+                    <div class="settings-tab-content" id="tab-appearance">
+                        <div class="settings-card-header">
+                            <div class="settings-card-titles">
+                                <h3>Appearance & Display</h3>
+                                <p>Customize theme, visual density, and dashboard colors.</p>
+                            </div>
+                        </div>
+
+                        <div class="settings-section">
+                            <div class="settings-section-title">Theme Preference</div>
+                            <p class="settings-section-desc">Select how Quantix looks across your dashboard.</p>
+
+                            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 12px;">
+                                <div class="theme-choice-card" id="themeCardLight" style="border: 2px solid #E2E8F0; border-radius: 12px; padding: 16px; cursor: pointer; text-align: center;">
+                                    <i data-lucide="sun" style="width: 24px; height: 24px; color: #F59E0B; margin-bottom: 8px;"></i>
+                                    <div style="font-size: 13.5px; font-weight: 600; color: var(--settings-text-primary);">Light Mode</div>
+                                    <div style="font-size: 11px; color: var(--settings-text-secondary); margin-top: 2px;">Clean white dashboard</div>
+                                </div>
+                                <div class="theme-choice-card" id="themeCardDark" style="border: 2px solid #E2E8F0; border-radius: 12px; padding: 16px; cursor: pointer; text-align: center;">
+                                    <i data-lucide="moon" style="width: 24px; height: 24px; color: #6366F1; margin-bottom: 8px;"></i>
+                                    <div style="font-size: 13.5px; font-weight: 600; color: var(--settings-text-primary);">Dark Mode</div>
+                                    <div style="font-size: 11px; color: var(--settings-text-secondary); margin-top: 2px;">Deep navy background</div>
+                                </div>
+                                <div class="theme-choice-card" id="themeCardSystem" style="border: 2px solid #E2E8F0; border-radius: 12px; padding: 16px; cursor: pointer; text-align: center;">
+                                    <i data-lucide="monitor" style="width: 24px; height: 24px; color: #10B981; margin-bottom: 8px;"></i>
+                                    <div style="font-size: 13.5px; font-weight: 600; color: var(--settings-text-primary);">System Auto</div>
+                                    <div style="font-size: 11px; color: var(--settings-text-secondary); margin-top: 2px;">Sync with OS settings</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 4: SECURITY TAB -->
+                    <div class="settings-tab-content" id="tab-security">
+                        <div class="settings-card-header">
+                            <div class="settings-card-titles">
+                                <h3>Security & Access</h3>
+                                <p>Manage multi-factor authentication, sessions, and security keys.</p>
+                            </div>
+                        </div>
+
+                        <div class="settings-section">
+                            <div class="settings-section-title">Two-Factor Authentication (2FA)</div>
+                            <div class="pref-item" style="padding: 14px 0;">
+                                <div class="pref-info">
+                                    <i data-lucide="smartphone" class="pref-icon"></i>
+                                    <div class="pref-text">
+                                        <h5>Authenticator App (TOTP)</h5>
+                                        <p>Secure login using Google Authenticator or Microsoft Authenticator</p>
+                                    </div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="twoFactorToggle">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="settings-section">
+                            <div class="settings-section-title">Active Sessions</div>
+                            <p class="settings-section-desc">You are currently logged in on these devices:</p>
+                            <div style="background: var(--settings-primary-light); border: 1px solid rgba(79, 70, 229, 0.18); border-radius: 10px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <div style="font-size: 13px; font-weight: 600; color: var(--settings-text-primary);">Windows 11 &bull; Chrome Browser (Current Session)</div>
+                                    <div style="font-size: 11px; color: var(--settings-text-secondary); margin-top: 2px;">IP: 192.168.1.45 &bull; Active now</div>
+                                </div>
+                                <span class="env-badge" style="background:#DCFCE7; color:#16A34A;">Online</span>
+                            </div>
+
+                            <button type="button" class="btn-secondary" id="revokeSessionsBtn" style="margin-top: 14px; font-size: 12.5px; padding: 8px 14px; cursor: pointer;">
+                                <i data-lucide="log-out" style="width: 13px; height: 13px; display: inline-block; vertical-align: middle; margin-right: 4px;"></i> Log Out from All Other Devices
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- TAB 5: INTEGRATIONS TAB -->
+                    <div class="settings-tab-content" id="tab-integrations">
+                        <div class="settings-card-header">
+                            <div class="settings-card-titles">
+                                <h3>Integrations & API</h3>
+                                <p>Manage REST API credentials, webhook endpoints, and third-party apps.</p>
+                            </div>
+                        </div>
+
+                        <div class="settings-section">
+                            <div class="settings-section-title">API Authentication Key</div>
+                            <p class="settings-section-desc">Use this secret key to authenticate backend integration requests.</p>
+
+                            <div style="display: flex; gap: 8px; margin-top: 8px;">
+                                <input type="text" id="apiKeyInput" class="form-control" value="" placeholder="Configured via workspace environment" readonly style="font-family: monospace; letter-spacing: 0.5px;">
+                                <button type="button" class="save-changes-btn" id="copyApiKeyBtn" style="padding: 0 16px;">
+                                    <i data-lucide="copy"></i> Copy
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="settings-section">
+                            <div class="settings-section-title">Webhook URL</div>
+                            <p class="settings-section-desc">Receive real-time event payloads for inventory changes.</p>
+                            <div style="display: flex; gap: 8px; margin-top: 8px;">
+                                <input type="url" class="form-control" value="https://api.quantix.com/v1/webhooks/inventory" readonly>
+                                <button type="button" class="contact-support-btn" id="testWebhookBtn">
+                                    <i data-lucide="send"></i> Test Ping
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 6: COMPANY TAB -->
+                    <div class="settings-tab-content" id="tab-company">
+                        <div class="settings-card-header">
+                            <div class="settings-card-titles">
+                                <h3>Company Profile</h3>
+                                <p>Configure company details, currency, and business addresses.</p>
+                            </div>
+                            <button type="button" class="save-changes-btn" id="saveCompanyBtn">
+                                <i data-lucide="save"></i> Save Changes
+                            </button>
+                        </div>
+
+                        <div class="settings-section">
+                            <div class="form-group">
+                                <label>Company Legal Name</label>
+                                <input type="text" class="form-control" value="Quantix Inventory Systems Ltd.">
+                            </div>
+                            <div class="form-group">
+                                <label>Base Currency</label>
+                                <div class="custom-select-wrapper">
+                                    <select class="form-control">
+                                        <option value="INR" selected>Indian Rupee (&#8377; INR)</option>
+                                        <option value="USD">US Dollar ($ USD)</option>
+                                        <option value="EUR">Euro (&euro; EUR)</option>
+                                        <option value="GBP">British Pound (&pound; GBP)</option>
+                                    </select>
+                                    <i data-lucide="chevron-down" class="select-chevron"></i>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Tax / GSTIN Number</label>
+                                <input type="text" class="form-control" value="27AABCU9603R1ZM">
+                            </div>
+                            <div class="form-group">
+                                <label>Registered Address</label>
+                                <input type="text" class="form-control" value="402 Quantix Tower, Cyber City, Bangalore, India">
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- COLUMN 3: RIGHT PANEL CARDS -->
+                <aside class="settings-side-column">
+                    <!-- CARD 1: NOTIFICATION PREFERENCES -->
+                    <div class="settings-side-card">
+                        <div class="side-card-header">
+                            <i data-lucide="bell" class="side-card-icon"></i>
+                            <div class="side-card-titles">
+                                <h4>Notification Preferences</h4>
+                                <p>Choose what notifications you want to receive.</p>
+                            </div>
+                        </div>
+
+                        <div class="pref-list">
+                            <!-- ITEM 1: Low stock alerts -->
+                            <div class="pref-item">
+                                <div class="pref-info">
+                                    <i data-lucide="package" class="pref-icon"></i>
+                                    <div class="pref-text">
+                                        <h5>Low stock alerts</h5>
+                                        <p>Get notified when stock is running low</p>
+                                    </div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="prefLowStock" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+
+                            <!-- ITEM 2: Purchase order updates -->
+                            <div class="pref-item">
+                                <div class="pref-info">
+                                    <i data-lucide="repeat" class="pref-icon"></i>
+                                    <div class="pref-text">
+                                        <h5>Purchase order updates</h5>
+                                        <p>Updates on PO status and deliveries</p>
+                                    </div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="prefPurchaseOrders" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+
+                            <!-- ITEM 3: Invoice notifications -->
+                            <div class="pref-item">
+                                <div class="pref-info">
+                                    <i data-lucide="file-text" class="pref-icon"></i>
+                                    <div class="pref-text">
+                                        <h5>Invoice notifications</h5>
+                                        <p>Notifications for invoice processing</p>
+                                    </div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="prefInvoices" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+
+                            <!-- ITEM 4: System notifications -->
+                            <div class="pref-item">
+                                <div class="pref-info">
+                                    <i data-lucide="shield" class="pref-icon"></i>
+                                    <div class="pref-text">
+                                        <h5>System notifications</h5>
+                                        <p>Maintenance and system updates</p>
+                                    </div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="prefSystem" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+
+                            <!-- ITEM 5: Email alerts -->
+                            <div class="pref-item">
+                                <div class="pref-info">
+                                    <i data-lucide="mail" class="pref-icon"></i>
+                                    <div class="pref-text">
+                                        <h5>Email alerts</h5>
+                                        <p>Receive notifications via email</p>
+                                    </div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="prefEmailAlerts" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CARD 2: SYSTEM INFORMATION -->
+                    <div class="settings-side-card">
+                        <div class="side-card-header">
+                            <i data-lucide="info" class="side-card-icon"></i>
+                            <div class="side-card-titles">
+                                <h4>System Information</h4>
+                                <p>Application and system details.</p>
+                            </div>
+                        </div>
+
+                        <div class="sys-info-list">
+                            <div class="sys-info-row">
+                                <span class="sys-label">Application Version</span>
+                                <span class="sys-value">v1.0.0</span>
+                            </div>
+                            <div class="sys-info-row">
+                                <span class="sys-label">Build Number</span>
+                                <span class="sys-value">2025.10.27.1</span>
+                            </div>
+                            <div class="sys-info-row">
+                                <span class="sys-label">Database Version</span>
+                                <span class="sys-value">MySQL 8.0</span>
+                            </div>
+                            <div class="sys-info-row">
+                                <span class="sys-label">Last Updated</span>
+                                <span class="sys-value">Oct 27, 2025, 10:24 AM</span>
+                            </div>
+                            <div class="sys-info-row">
+                                <span class="sys-label">Environment</span>
+                                <span class="env-badge">Production</span>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </main>
+    </div>
+
+    <!-- CONTACT SUPPORT MODAL -->
+    <div class="support-modal-overlay" id="supportModal">
+        <div class="support-modal">
+            <div class="support-modal-header">
+                <h3>Contact Support Team</h3>
+                <button type="button" class="support-modal-close" id="closeSupportModal">&times;</button>
+            </div>
+            <div class="support-modal-body">
+                <div class="form-group">
+                    <label>Your Email Address</label>
+                    <input type="email" class="form-control" value="admin@quantix.com" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Issue Subject</label>
+                    <div class="custom-select-wrapper">
+                        <select id="supportSubject" class="form-control">
+                            <option value="General Account Question">General Account Question</option>
+                            <option value="Inventory Sync Issue">Inventory Sync Issue</option>
+                            <option value="Purchase Order Problem">Purchase Order Problem</option>
+                            <option value="Feature Request">Feature Request</option>
+                            <option value="Billing & License">Billing & License</option>
+                        </select>
+                        <i data-lucide="chevron-down" class="select-chevron"></i>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Message / Description</label>
+                    <textarea id="supportMessage" class="form-control" rows="4" style="height: auto; padding: 10px 14px;" placeholder="Please describe what you need assistance with..."></textarea>
+                </div>
+            </div>
+            <div class="support-modal-footer">
+                <button type="button" class="btn-secondary" id="cancelSupportModal">Cancel</button>
+                <button type="button" class="save-changes-btn" id="sendSupportBtn">
+                    <i data-lucide="send"></i> Submit Ticket
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="/js/settings.js?v=202"></script>
+</body>
+</html>

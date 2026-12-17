@@ -1,0 +1,344 @@
+/* suppliers.css */
+
+/* Top Summary Cards */
+.summary-cards {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr) !important;
+    gap: 24px;
+    margin-bottom: 32px;
+}
+
+.summary-cards .card {
+    background: white;
+    border-radius: 12px;
+    padding: 16px 20px !important;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+    gap: 16px !important;
+    border: 1px solid #f1f5f9;
+}
+
+.summary-cards .card-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+/* Specific Card Icons */
+.summary-cards .card:nth-child(1) .card-icon { background: #eef2ff; color: #6366f1; }
+.summary-cards .card:nth-child(2) .card-icon { background: #ecfdf5; color: #10b981; }
+.summary-cards .card:nth-child(3) .card-icon { background: #fffbeb; color: #f59e0b; }
+.summary-cards .card:nth-child(4) .card-icon { background: #f0fdfa; color: #0ea5e9; }
+.summary-cards .card:nth-child(5) .card-icon { background: #fef2f2; color: #ef4444; }
+
+.summary-cards .card-details {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.summary-cards .card-title {
+    font-size: 12px;
+    color: #64748b;
+    font-weight: 500;
+    margin-bottom: 4px;
+}
+
+.summary-cards .card-value {
+    font-size: 22px;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0;
+    line-height: 1.2;
+}
+
+.summary-cards .card-trend {
+    font-size: 11px;
+    color: #94a3b8;
+    margin-top: 4px;
+}
+
+/* Category Tags */
+.cat-tag {
+    padding: 4px 10px;
+    border-radius: 16px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+.cat-tag.electronics { background: #eef2ff; color: #6366f1; }
+.cat-tag.office { background: #fffbeb; color: #f59e0b; }
+.cat-tag.furniture { background: #f0fdfa; color: #0ea5e9; }
+.cat-tag.it-equipment { background: #eff6ff; color: #3b82f6; }
+.cat-tag.raw-materials { background: #ecfdf5; color: #10b981; }
+.cat-tag.packaging { background: #fdf4ff; color: #d946ef; }
+
+/* Status Badges */
+.status-pill {
+    padding: 4px 10px;
+    border-radius: 16px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.status-active { background: #ecfdf5; color: #10b981; }
+.status-inactive { background: #f1f5f9; color: #64748b; }
+.status-pending { background: #f8fafc; color: #475569; border: 1px solid #e2e8f0;}
+.status-shipped { background: #ecfdf5; color: #10b981; border: 1px solid #a7f3d0;}
+.status-delivered { background: #eff6ff; color: #3b82f6; border: 1px solid #bfdbfe;}
+.status-pending-order { background: #fef2f2; color: #ef4444; border: 1px solid #fecaca;} /* Red pending */
+
+
+/* Supplier Logo Avatar */
+.supplier-logo {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    color: white;
+}
+.supplier-logo.gl { background: #6366f1; }
+.supplier-logo.pt { background: #f59e0b; }
+.supplier-logo.sf { background: #10b981; }
+.supplier-logo.nw { background: #ef4444; }
+.supplier-logo.sb { background: #3b82f6; }
+.supplier-logo.ac { background: #8b5cf6; }
+.supplier-logo.qt { background: #14b8a6; }
+.supplier-logo.bc { background: #f97316; }
+
+/* Bottom Charts Grid */
+.bottom-charts {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.chart-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid #e2e8f0;
+    display: flex;
+    flex-direction: column;
+}
+
+.chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.chart-header h3 {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1e293b;
+    margin: 0;
+}
+
+.chart-header a {
+    font-size: 11px;
+    color: #6366f1;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+/* Donut Chart */
+.donut-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    flex: 1;
+}
+
+.donut-chart {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: conic-gradient(#10b981 0% 87.5%, #e2e8f0 87.5% 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.donut-inner {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.donut-inner span.number {
+    font-size: 20px;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1;
+}
+
+.donut-inner span.label {
+    font-size: 10px;
+    color: #64748b;
+    margin-top: 4px;
+    font-weight: 500;
+}
+
+.donut-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: #475569;
+}
+
+.legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+.legend-dot.active { background: #10b981; }
+.legend-dot.inactive { background: #e2e8f0; }
+
+.legend-value {
+    font-weight: 600;
+    color: #0f172a;
+    margin-left: auto;
+}
+
+/* List Chart Items */
+.list-chart {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex: 1;
+}
+
+.list-chart-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.list-chart-item .label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: #1e293b;
+    font-weight: 600;
+    width: 130px;
+}
+
+.list-chart-item .label i {
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    font-size: 10px;
+}
+
+/* Category Icons in list */
+.icon-electronics { background: #eef2ff; color: #6366f1; }
+.icon-office { background: #fffbeb; color: #f59e0b; }
+.icon-furniture { background: #f0fdfa; color: #0ea5e9; }
+.icon-it { background: #eff6ff; color: #3b82f6; }
+.icon-raw { background: #ecfdf5; color: #10b981; }
+.icon-packaging { background: #fdf4ff; color: #d946ef; }
+
+.list-chart-bar-container {
+    flex: 1;
+    margin: 0 12px;
+    height: 4px;
+    background: #f1f5f9;
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.list-chart-bar {
+    height: 100%;
+    border-radius: 2px;
+}
+.bar-purple { background: #6366f1; }
+.bar-orange { background: #f59e0b; }
+.bar-blue { background: #0ea5e9; }
+.bar-green { background: #10b981; }
+.bar-pink { background: #d946ef; }
+
+.list-chart-value {
+    font-size: 11px;
+    font-weight: 600;
+    color: #64748b;
+    text-align: right;
+    width: 50px;
+}
+
+/* Recent Orders List */
+.recent-orders-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+}
+
+.recent-order-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+}
+
+.recent-order-item .order-company {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    color: #0f172a;
+    width: 130px;
+}
+
+.recent-order-item .order-logo {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 7px;
+    color: white;
+}
+
+.recent-order-item .order-id {
+    color: #64748b;
+}
+
+.recent-order-item .order-amount {
+    font-weight: 600;
+    color: #0f172a;
+}

@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="/js/runtime-config.js?v=1"></script>
+    <script src="/js/api-config.js?v=1"></script>
+    <title>Purchase Orders - Quantix</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/products.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/stock.css">
+    <link rel="stylesheet" href="css/purchase-orders.css">
+    <style>
+        /* Specific overrides matching supplier page layout and 100% zoom reference */
+        html, body {
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+            height: auto !important;
+        }
+
+        .dashboard-content {
+            overflow-y: visible !important;
+            overflow-x: hidden !important;
+            height: auto !important;
+            padding: 24px !important;
+        }
+
+        .top-navbar {
+            padding: 0 24px !important;
+            height: 72px !important;
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+        }
+
+        .main-wrapper {
+            margin-top: 72px !important;
+        }
+
+        .page-title {
+            white-space: nowrap !important;
+            font-size: 26px !important;
+            line-height: 1.2 !important;
+            font-weight: 600 !important;
+            color: #0F172A !important;
+        }
+        
+        .page-subtitle {
+            white-space: nowrap !important;
+            font-size: 14px !important;
+            margin-top: 2px !important;
+            color: #64748B !important;
+        }
+
+        /* Summary Cards - Resized to fit 100% zoom cleanly without overflow */
+        .summary-cards {
+            display: grid !important;
+            grid-template-columns: repeat(4, 1fr) !important;
+            gap: 16px !important;
+            margin-bottom: 24px !important;
+        }
+
+        .summary-cards .card {
+            background: #ffffff !important;
+            border-radius: 12px !important;
+            border: 1px solid #f1f5f9 !important;
+            padding: 14px 18px !important;
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            justify-content: flex-start !important;
+            text-align: left !important;
+            gap: 14px !important;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.03) !important;
+            height: auto !important;
+            min-width: 0 !important;
+            box-sizing: border-box !important;
+        }
+
+        .summary-cards .card-icon {
+            width: 44px !important;
+            height: 44px !important;
+            border-radius: 12px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            font-size: 20px !important;
+            flex-shrink: 0 !important;
+        }
+
+        .summary-cards .card-icon svg {
+            width: 20px !important;
+            height: 20px !important;
+        }
+
+        .summary-cards .card-details {
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: center !important;
+            text-align: left !important;
+            min-width: 0 !important;
+            flex: 1 !important;
+        }
+
+        .summary-cards .card-title {
+            font-size: 12px !important;
+            color: #64748B !important;
+            font-weight: 500 !important;
+            margin-bottom: 2px !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            line-height: 1.2 !important;
+        }
+
+        .summary-cards .card-value {
+            font-size: 22px !important;
+            font-weight: 700 !important;
+            color: #0F172A !important;
+            line-height: 1.2 !important;
+            margin: 0 0 2px 0 !important;
+            white-space: nowrap !important;
+        }
+
+        .summary-cards .card-trend {
+            font-size: 11px !important;
+            font-weight: 500 !important;
+            margin: 0 !important;
+            color: #94A3B8 !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            line-height: 1.2 !important;
+        }
+        
+        .icon-purple-bg { background: #f5f3ff !important; color: #7c3aed !important; }
+        .icon-orange-bg { background: #fff7ed !important; color: #ea580c !important; }
+        .icon-green-bg { background: #f0fdf4 !important; color: #16a34a !important; }
+        .icon-blue-bg { background: #eff6ff !important; color: #2563eb !important; }
+
+        .po-filters { display: flex; align-items: center; gap: 16px; background: #fff; padding: 16px; border-radius: 12px; border: 1px solid #f1f5f9; margin-bottom: 24px; }
+        .po-filters .search-box-container { flex: 1; }
+        .po-filters .filter-group { display: flex; flex-direction: column; gap: 4px; }
+        .po-filters .filter-label { font-size: 11px; font-weight: 500; color: #64748b; }
+        .po-filters select, .po-filters input[type="date"] { padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-family: 'Poppins', sans-serif; font-size: 13px; color: #0f172a; outline: none; background: #fff; min-width: 150px; }
+        .clear-btn { padding: 10px 16px; border: none; background: #f5f3ff; color: #6366f1; font-weight: 600; font-size: 13px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+        .clear-btn:hover { background: #ede9fe; }
+
+        .status-pill { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; display: inline-block; text-align: center; }
+        .status-pending { background: #fff7ed; color: #ea580c; }
+        .status-received { background: #f0fdf4; color: #16a34a; }
+        .status-cancelled { background: #fef2f2; color: #ef4444; }
+
+        .btn-view { padding: 6px 12px; border: none; background: #f5f3ff; color: #6366f1; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+        .btn-view:hover { background: #ede9fe; }
+        .btn-more { padding: 6px; border: 1px solid #e2e8f0; background: #fff; color: #64748b; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        
+        .sidebar .nav-item-group.active .submenu { background-color: transparent !important; padding-top: 4px !important; }
+        .sidebar .submenu-item { color: #A9B3D1 !important; }
+        .sidebar .submenu-item:hover { color: #ffffff !important; background-color: rgba(255, 255, 255, 0.04) !important; }
+        .sidebar .submenu-item.active { color: #ffffff !important; background-color: rgba(255, 255, 255, 0.08) !important; }
+        .sidebar .submenu-divider { display: none !important; }
+    </style>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="/css/header.css">
+</head>
+<body class="light-mode">
+    <div id="sidebar-container"></div>
+    <script src="/js/sidebar-loader.js?v=103"></script>
+
+    <div class="main-wrapper">
+        <!-- STANDARDIZED HEADER -->
+            <header class="top-header">
+                <div class="header-titles">
+                    <h2>Purchase Orders</h2>
+                    <p>Manage purchases and supplier orders.</p>
+                </div>
+                <div class="header-actions">
+                    <div class="header-search">
+                        <span class="search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+                        <input type="text" id="mainSearch" placeholder="Search purchase orders...">
+                    </div>
+                    <button class="icon-btn outline" title="Filter" id="headerFilterBtn"><i class="fa-solid fa-filter"></i></button>
+                    <button class="icon-btn outline" title="Download" id="downloadBtn"><i class="fa-solid fa-download"></i></button>
+                    <button class="primary-btn" id="newPOBtn"><i class="fa-solid fa-plus"></i> New Order</button>
+                    <button class="icon-btn outline" id="themeToggleBtn" title="Toggle Theme">
+                        <i data-lucide="sun" id="themeIcon"></i>
+                    </button>
+                    <div class="notification-wrapper">
+                        <button class="icon-btn outline" id="notifBtn" title="Notifications">
+                            <i data-lucide="bell"></i>
+                            <span class="notif-badge" id="headerNotifBadge" style="display: none;">0</span>
+                        </button>
+                        <div class="dropdown-menu notif-dropdown" id="notifDropdown">
+                            <div class="dropdown-header">
+                                <span>Notifications</span>
+                                <button type="button" class="mark-all-read-link" id="headerMarkAllRead">Mark all as read</button>
+                            </div>
+                            <div class="notif-list-container" id="headerNotifList"></div>
+                            <div class="dropdown-footer">
+                                <a href="notifications.html" class="view-all-notif-link">View All Notifications</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="profile-wrapper">
+                        <button class="profile-btn" id="profileBtn">
+                            <div class="profile-avatar"><i class="fa-solid fa-user"></i></div>
+                            <span>Admin</span>
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </button>
+                        <div class="dropdown-menu profile-dropdown" id="profileDropdown">
+                            <div class="dropdown-item"><i class="fa-regular fa-user"></i> My Profile</div>
+                            <a href="settings.html" class="dropdown-item"><i class="fa-solid fa-gear"></i> Settings</a>
+                            <div class="dropdown-divider"></div>
+                            <a href="login.html" class="dropdown-item text-danger"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+        <main class="dashboard-content">
+            <div class="summary-cards">
+                <div class="card">
+                    <div class="card-icon icon-purple-bg"><i data-lucide="file-text"></i></div>
+                    <div class="card-details">
+                        <span class="card-title">Total Orders</span>
+                        <h3 class="card-value">10</h3>
+                        <div class="card-trend">All time purchase orders</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon icon-orange-bg"><i data-lucide="clock"></i></div>
+                    <div class="card-details">
+                        <span class="card-title">Pending Orders</span>
+                        <h3 class="card-value">3</h3>
+                        <div class="card-trend" style="color:#ea580c !important;">Awaiting delivery</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon icon-green-bg"><i data-lucide="check-circle"></i></div>
+                    <div class="card-details">
+                        <span class="card-title">Received Orders</span>
+                        <h3 class="card-value">5</h3>
+                        <div class="card-trend" style="color:#16a34a !important;">Successfully received</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon icon-blue-bg"><i data-lucide="indian-rupee"></i></div>
+                    <div class="card-details">
+                        <span class="card-title">Total Purchase Value</span>
+                        <h3 class="card-value">&#8377;8.45L</h3>
+                        <div class="card-trend">All time value</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="po-filters" style="display: flex; align-items: flex-end; gap: 16px; background: #fff; padding: 16px; border-radius: 12px; border: 1px solid #f1f5f9; margin-bottom: 24px;">
+                <div class="search-box-container" style="position:relative; max-width: 300px; flex: 1;">
+                    <i data-lucide="search" style="position:absolute; left:12px; top:50%; transform:translateY(-50%); width:16px; height:16px; color:#64748b;"></i>
+                    <input type="text" placeholder="Search PO number or supplier..." style="width:100%; height:40px; padding:10px 10px 10px 36px; border:1px solid #e2e8f0; border-radius:8px; font-family:'Poppins'; font-size:13px; outline:none; box-sizing:border-box;" id="tableSearch">
+                </div>
+                
+                <div class="filter-group">
+                    <div class="filter-label">Status</div>
+                    <select id="statusFilter" style="height:40px; padding:0 14px; box-sizing:border-box;">
+                        <option>All Status</option>
+                        <option>Pending</option>
+                        <option>Received</option>
+                        <option>Cancelled</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <div class="filter-label">Supplier</div>
+                    <select id="supplierFilter" style="height:40px; padding:0 14px; box-sizing:border-box;">
+                        <option>All Suppliers</option>
+                        <option>ABC Electronics</option>
+                        <option>Prime Traders</option>
+                        <option>Global Supplies</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <div class="filter-label">From Date</div>
+                    <input type="date" id="fromDate" placeholder="From Date" style="height:40px; padding:0 14px; box-sizing:border-box; color:#64748b;">
+                </div>
+                
+                <span style="color:#cbd5e1; font-weight:600; margin-bottom:10px;">-</span>
+                
+                <div class="filter-group">
+                    <div class="filter-label">To Date</div>
+                    <input type="date" id="toDate" placeholder="To Date" style="height:40px; padding:0 14px; box-sizing:border-box; color:#64748b;">
+                </div>
+                
+                <div class="filter-group" style="justify-content: flex-end; margin-left: auto;">
+                    <button class="clear-btn" id="clearFilters" style="height:40px; box-sizing:border-box;">
+                        <i data-lucide="rotate-ccw" style="width:14px; height:14px;"></i> Reset
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-container" style="background: #fff; border-radius: 12px; border: 1px solid #f1f5f9; overflow-x: auto; margin-bottom: 24px;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <thead>
+                        <tr style="border-bottom: 1px solid #e2e8f0;">
+                            <th style="padding: 16px; color: #0f172a; font-size: 13px; font-weight: 600;">PO Number</th>
+                            <th style="padding: 16px; color: #0f172a; font-size: 13px; font-weight: 600;">Supplier</th>
+                            <th style="padding: 16px; color: #0f172a; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 4px;">Order Date <i data-lucide="arrow-down" style="width:14px; height:14px; color:#6366f1;"></i></th>
+                            <th style="padding: 16px; color: #0f172a; font-size: 13px; font-weight: 600;">Expected Delivery</th>
+                            <th style="padding: 16px; color: #0f172a; font-size: 13px; font-weight: 600;">Items</th>
+                            <th style="padding: 16px; color: #0f172a; font-size: 13px; font-weight: 600;">Total Amount</th>
+                            <th style="padding: 16px; color: #0f172a; font-size: 13px; font-weight: 600;">Status</th>
+                            <th style="padding: 16px; color: #0f172a; font-size: 13px; font-weight: 600;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="poTableBody">
+                        <!-- Rendered via JS -->
+                    </tbody>
+                </table>
+                
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 16px; border-top: 1px solid #f1f5f9;">
+                    <div style="color: #64748b; font-size: 13px;">Showing <span style="font-weight:600; color:#0f172a;">1</span> to <span style="font-weight:600; color:#0f172a;">10</span> of <span style="font-weight:600; color:#0f172a;">10</span> entries</div>
+                    <div style="display: flex; gap: 8px;" id="paginationControls">
+                        <button style="width:32px; height:32px; border-radius:6px; border:1px solid #e2e8f0; background:white; color:#64748b; display:flex; align-items:center; justify-content:center; cursor:pointer;"><i data-lucide="chevron-left" style="width:16px; height:16px;"></i></button>
+                        <button style="width:32px; height:32px; border-radius:6px; border:none; background:#6366f1; color:white; font-weight:600; display:flex; align-items:center; justify-content:center; cursor:pointer;">1</button>
+                        <button style="width:32px; height:32px; border-radius:6px; border:1px solid #e2e8f0; background:white; color:#64748b; display:flex; align-items:center; justify-content:center; cursor:pointer;"><i data-lucide="chevron-right" style="width:16px; height:16px;"></i></button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- ADD PO MODAL -->
+    <div class="modal" id="poModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">New Purchase Order</h3>
+                <button class="close-btn" id="closeModal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="poForm">
+                    <div class="form-row" style="display:flex; gap:16px; margin-bottom:16px;">
+                        <div class="form-group" style="flex:1;">
+                            <label style="display:block; margin-bottom:6px; font-weight:500; font-size:13px; color:#475569;">PO Number</label>
+                            <input type="text" id="poNumberInput" placeholder="PO-001" style="width:100%; height:40px; padding:0 14px; border:1px solid #e2e8f0; border-radius:8px; box-sizing:border-box; background-color:#f1f5f9; cursor:not-allowed;" readonly required>
+                        </div>
+                        <div class="form-group" style="flex:1;">
+                            <label style="display:block; margin-bottom:6px; font-weight:500; font-size:13px; color:#475569;">Supplier</label>
+                            <input type="text" id="poSupplierInput" placeholder="Select supplier" style="width:100%; height:40px; padding:0 14px; border:1px solid #e2e8f0; border-radius:8px; box-sizing:border-box;" required>
+                        </div>
+                    </div>
+                    <div class="form-row" style="display:flex; gap:16px; margin-bottom:16px;">
+                        <div class="form-group" style="flex:1;">
+                            <label style="display:block; margin-bottom:6px; font-weight:500; font-size:13px; color:#475569;">Order Date</label>
+                            <input type="text" id="poDateInput" placeholder="e.g. 18 Jun 2025" style="width:100%; height:40px; padding:0 14px; border:1px solid #e2e8f0; border-radius:8px; box-sizing:border-box;" required>
+                        </div>
+                        <div class="form-group" style="flex:1;">
+                            <label style="display:block; margin-bottom:6px; font-weight:500; font-size:13px; color:#475569;">Expected Delivery</label>
+                            <input type="text" id="poDeliveryInput" placeholder="e.g. 24 Jun 2025" style="width:100%; height:40px; padding:0 14px; border:1px solid #e2e8f0; border-radius:8px; box-sizing:border-box;" required>
+                        </div>
+                    </div>
+                    <div class="form-row" style="display:flex; gap:16px; margin-bottom:16px;">
+                        <div class="form-group" style="flex:1;">
+                            <label style="display:block; margin-bottom:6px; font-weight:500; font-size:13px; color:#475569;">Items (Qty)</label>
+                            <input type="number" id="poItemsInput" placeholder="e.g. 5" style="width:100%; height:40px; padding:0 14px; border:1px solid #e2e8f0; border-radius:8px; box-sizing:border-box;" required>
+                        </div>
+                        <div class="form-group" style="flex:1;">
+                            <label style="display:block; margin-bottom:6px; font-weight:500; font-size:13px; color:#475569;">Total Amount</label>
+                            <input type="text" id="poAmountInput" placeholder="e.g. &#8377;5,000" style="width:100%; height:40px; padding:0 14px; border:1px solid #e2e8f0; border-radius:8px; box-sizing:border-box;" required>
+                        </div>
+                    </div>
+                    <div class="form-row" style="display:flex; gap:16px; margin-bottom:16px;">
+                        <div class="form-group" style="flex:1;">
+                            <label style="display:block; margin-bottom:6px; font-weight:500; font-size:13px; color:#475569;">Product</label>
+                            <input type="text" id="poProductInput" list="poProductOptions" placeholder="e.g. Laptop" style="width:100%; height:40px; padding:0 14px; border:1px solid #e2e8f0; border-radius:8px; box-sizing:border-box;"><datalist id="poProductOptions"></datalist>
+                        </div>
+                        <div class="form-group" style="flex:1;">
+                            <label style="display:block; margin-bottom:6px; font-weight:500; font-size:13px; color:#475569;">Warehouse</label>
+                            <select id="poWarehouseInput" style="width:100%; height:40px; padding:0 14px; border:1px solid #e2e8f0; border-radius:8px; box-sizing:border-box;">
+                                <option value="Main Warehouse">Main Warehouse</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-bottom:16px;">
+                        <label style="display:block; margin-bottom:6px; font-weight:500; font-size:13px; color:#475569;">Status</label>
+                        <select id="poStatusInput" required style="width:100%; height:40px; padding:0 14px; border:1px solid #e2e8f0; border-radius:8px; box-sizing:border-box;">
+                            <option value="Pending">Pending</option>
+                            <option value="Received">Received</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                    <div class="modal-footer justify-end" style="margin-top:20px; display:flex; justify-content:flex-end; gap:12px;">
+                        <button type="button" class="btn btn-secondary outline" id="cancelModal" style="padding:10px 20px; border-radius:8px; border:1px solid #e2e8f0; background:white; cursor:pointer;">Cancel</button>
+                        <button type="submit" class="btn btn-primary" id="poSubmitBtn" style="padding:10px 20px; border-radius:8px; background:#6366f1; color:white; border:none; cursor:pointer;">Save Order</button>
+                    </div>
+                </form>
+            </div>
+            </div>
+        </div>
+    </div>
+    <!-- VIEW SIDE PANEL -->
+    <div class="side-panel" id="viewPanel">
+        <div class="panel-header">
+            <h3>Purchase Order Details</h3>
+            <button class="close-btn" id="closePanel"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="panel-body" id="panelBody">
+            <!-- Content filled by JS -->
+        </div>
+    </div>
+    <div class="panel-overlay" id="panelOverlay"></div>
+    
+    <script src="js/purchase-orders.js?v=103"></script>
+</body>
+</html>
+

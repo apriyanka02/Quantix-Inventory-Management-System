@@ -1,0 +1,1269 @@
+/* ==========================================================================
+   Quantix Reports Page Stylesheet
+   Pixel-Perfect Implementation of Quantix Reports Design
+   ========================================================================== */
+
+:root {
+    --bg-page: #F8FAFC;
+    --card-bg: #FFFFFF;
+    --card-border: #E2E8F0;
+    --card-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    
+    --text-primary: #0F172A;
+    --text-secondary: #64748B;
+    --text-muted: #94A3B8;
+    
+    --primary-blue: #3B82F6;
+    --primary-active: #3B5BFF;
+    --primary-indigo: #4F46E5;
+    --primary-indigo-hover: #4338CA;
+    
+    --success-green: #10B981;
+    --success-bg: #ECFDF5;
+    
+    --warning-orange: #F97316;
+    --warning-bg: #FFF7ED;
+    --warning-amber: #F59E0B;
+    --warning-amber-bg: #FFFBEB;
+    
+    --danger-red: #EF4444;
+    --danger-bg: #FEF2F2;
+    
+    --purple: #8B5CF6;
+    --purple-bg: #F5F3FF;
+    
+    --cyan: #0EA5E9;
+    --cyan-bg: #E0F2FE;
+    
+    --blue-bg: #EFF6FF;
+}
+
+[data-theme="dark"] {
+    --bg-page: #0B132B;
+    --card-bg: #111C44;
+    --card-border: #1E293B;
+    --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    
+    --text-primary: #F8FAFC;
+    --text-secondary: #94A3B8;
+    --text-muted: #64748B;
+    
+    --success-bg: rgba(16, 185, 129, 0.15);
+    --warning-bg: rgba(249, 115, 22, 0.15);
+    --warning-amber-bg: rgba(245, 158, 11, 0.15);
+    --danger-bg: rgba(239, 68, 68, 0.15);
+    --purple-bg: rgba(139, 92, 246, 0.15);
+    --cyan-bg: rgba(14, 165, 233, 0.15);
+    --blue-bg: rgba(59, 130, 246, 0.15);
+}
+
+/* Global Reset for Reports */
+html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background-color: var(--bg-page);
+    font-family: 'Poppins', sans-serif;
+    color: var(--text-primary);
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    box-sizing: border-box;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+/* Dashboard Shell Layout */
+.dashboard-layout {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+    background-color: var(--bg-page);
+}
+
+/* Page Wrapper - Precisely Offset from Fixed 240px Sidebar */
+.reports-page-wrapper {
+    margin-left: 240px !important;
+    width: calc(100vw - 240px) !important;
+    max-width: calc(100vw - 240px) !important;
+    min-height: 100vh;
+    padding: 24px 30px 48px 30px;
+    box-sizing: border-box !important;
+    background-color: var(--bg-page);
+    overflow-x: hidden;
+    overflow-y: visible;
+}
+
+/* ==========================================================================
+   1. Single Top Header Bar
+   ========================================================================== */
+.reports-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    gap: 16px;
+    flex-wrap: nowrap;
+    width: 100%;
+}
+
+.reports-title-area h1 {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+    line-height: 1.2;
+    letter-spacing: -0.3px;
+    white-space: nowrap;
+}
+
+.reports-title-area p {
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    margin: 3px 0 0 0;
+    font-weight: 400;
+    white-space: nowrap;
+}
+
+.reports-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+/* Search Box */
+.header-search-container {
+    position: relative;
+    width: 270px;
+}
+
+.header-search-container i,
+.header-search-container svg {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    width: 15px;
+    height: 15px;
+    pointer-events: none;
+}
+
+.header-search-input {
+    width: 100%;
+    height: 38px;
+    padding: 0 32px 0 36px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 9px;
+    font-size: 12.5px;
+    color: var(--text-primary);
+    outline: none;
+    box-sizing: border-box;
+    font-family: inherit;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.header-search-input:focus {
+    border-color: var(--primary-active);
+    box-shadow: 0 0 0 3px rgba(59, 91, 255, 0.12);
+}
+
+.header-search-input::placeholder {
+    color: var(--text-muted);
+}
+
+.clear-search-btn {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    font-size: 16px;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+}
+
+.clear-search-btn:hover {
+    color: var(--text-primary);
+}
+
+/* Action Icon Buttons */
+.icon-action-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--text-secondary);
+    transition: all 0.2s;
+    position: relative;
+    padding: 0;
+}
+
+.icon-action-btn:hover {
+    color: var(--primary-active);
+    border-color: #CBD5E1;
+    background: #F8FAFC;
+}
+
+[data-theme="dark"] .icon-action-btn:hover {
+    background: #1B254B;
+    border-color: #334155;
+}
+
+.icon-action-btn i,
+.icon-action-btn svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* Red Notification Badge */
+.header-notif-badge {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    background: var(--danger-red);
+    color: #FFFFFF;
+    font-size: 10px;
+    font-weight: 700;
+    min-width: 16px;
+    height: 16px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 3px;
+    border: 2px solid var(--card-bg);
+}
+
+/* User Profile Button in Top Header */
+.header-user-btn {
+    height: 38px;
+    padding: 0 12px 0 10px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.header-user-btn:hover {
+    border-color: #CBD5E1;
+}
+
+[data-theme="dark"] .header-user-btn:hover {
+    border-color: #334155;
+}
+
+.header-user-icon {
+    width: 16px;
+    height: 16px;
+    color: var(--text-secondary);
+}
+
+.header-user-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.header-chevron-icon {
+    width: 13px;
+    height: 13px;
+    color: var(--text-secondary);
+}
+
+/* ==========================================================================
+   Dropdowns & Modals
+   ========================================================================== */
+.dropdown-menu-wrapper {
+    position: relative;
+}
+
+.custom-dropdown-box {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    min-width: 210px;
+    z-index: 1000;
+    padding: 8px 0;
+}
+
+.custom-dropdown-box.active {
+    display: block;
+}
+
+.custom-dropdown-title {
+    padding: 8px 16px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+}
+
+.custom-dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 16px;
+    font-size: 12.5px;
+    color: var(--text-primary);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.custom-dropdown-item i,
+.custom-dropdown-item svg {
+    width: 15px;
+    height: 15px;
+}
+
+.custom-dropdown-item:hover {
+    background: #F1F5F9;
+}
+
+[data-theme="dark"] .custom-dropdown-item:hover {
+    background: #1B254B;
+}
+
+.custom-dropdown-item.active {
+    color: var(--primary-active);
+    font-weight: 600;
+}
+
+.custom-dropdown-divider {
+    height: 1px;
+    background: var(--card-border);
+    margin: 6px 0;
+}
+
+.custom-dropdown-reset {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: color 0.15s;
+}
+
+.custom-dropdown-reset:hover {
+    color: var(--primary-active);
+}
+
+.dropdown-header-bar {
+    padding: 11px 16px;
+    font-weight: 600;
+    font-size: 13px;
+    border-bottom: 1px solid var(--card-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.badge-count {
+    background: var(--danger-red);
+    color: #fff;
+    font-size: 10px;
+    padding: 1px 7px;
+    border-radius: 10px;
+    font-weight: 700;
+}
+
+.custom-dropdown-footer-link {
+    display: flex;
+    justify-content: center;
+    padding: 9px 16px;
+    font-size: 12.5px;
+    color: var(--primary-active);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.custom-dropdown-footer-link:hover {
+    text-decoration: underline;
+}
+
+.dropdown-profile-info {
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--card-border);
+}
+
+.dropdown-profile-name {
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.dropdown-profile-email {
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+.text-danger {
+    color: var(--danger-red) !important;
+}
+
+/* ==========================================================================
+   2. Report Toolbar: Navigation Tabs + Controls
+   ========================================================================== */
+.reports-subbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    gap: 12px;
+    flex-wrap: nowrap;
+    width: 100%;
+}
+
+.reports-tabs-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 1;
+    overflow-x: auto;
+}
+
+.report-tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+.report-tab-btn i,
+.report-tab-btn svg {
+    width: 15px;
+    height: 15px;
+    color: var(--text-secondary);
+    transition: color 0.2s;
+}
+
+.report-tab-btn:hover:not(.active) {
+    color: var(--text-primary);
+    background: rgba(0, 0, 0, 0.04);
+}
+
+[data-theme="dark"] .report-tab-btn:hover:not(.active) {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.report-tab-btn.active {
+    background: var(--primary-active);
+    color: #FFFFFF;
+    font-weight: 600;
+    box-shadow: 0 3px 10px rgba(59, 91, 255, 0.28);
+}
+
+.report-tab-btn.active i,
+.report-tab-btn.active svg {
+    color: #FFFFFF;
+}
+
+/* Sub-Bar Controls Group */
+.reports-controls-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+/* Date Range Pill */
+.date-range-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    height: 36px;
+    padding: 0 14px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: border-color 0.2s;
+    user-select: none;
+    white-space: nowrap;
+}
+
+.date-range-pill:hover {
+    border-color: #CBD5E1;
+}
+
+[data-theme="dark"] .date-range-pill:hover {
+    border-color: #334155;
+}
+
+.date-range-pill i,
+.date-range-pill svg {
+    color: var(--text-secondary);
+    width: 14px;
+    height: 14px;
+}
+
+/* Date Picker Modal with Custom Range */
+.date-picker-modal {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    padding: 14px;
+    z-index: 1000;
+    width: 290px;
+}
+
+.date-picker-modal.active {
+    display: block;
+}
+
+.date-modal-header {
+    font-weight: 600;
+    font-size: 12.5px;
+    margin-bottom: 8px;
+    color: var(--text-primary);
+}
+
+.date-preset-btn {
+    display: block;
+    width: 100%;
+    padding: 7px 10px;
+    text-align: left;
+    background: none;
+    border: none;
+    border-radius: 6px;
+    font-size: 12px;
+    color: var(--text-primary);
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s;
+    margin-bottom: 2px;
+}
+
+.date-preset-btn:hover {
+    background: #F1F5F9;
+    color: var(--primary-active);
+}
+
+[data-theme="dark"] .date-preset-btn:hover {
+    background: #1B254B;
+}
+
+.date-preset-btn.active {
+    background: rgba(59, 91, 255, 0.08);
+    color: var(--primary-active);
+    font-weight: 600;
+}
+
+.custom-range-divider {
+    height: 1px;
+    background: var(--card-border);
+    margin: 8px 0;
+}
+
+.custom-range-title {
+    font-weight: 600;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+}
+
+.custom-date-inputs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.custom-date-field {
+    width: 120px;
+    height: 32px;
+    padding: 0 6px;
+    border: 1px solid var(--card-border);
+    border-radius: 6px;
+    font-size: 11px;
+    font-family: inherit;
+    color: var(--text-primary);
+    background: var(--card-bg);
+}
+
+.custom-date-sep {
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.date-error-text {
+    font-size: 11px;
+    color: var(--danger-red);
+    margin-bottom: 6px;
+}
+
+.btn-apply-custom-date {
+    width: 100%;
+    height: 32px;
+    background: var(--primary-active);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-apply-custom-date:hover {
+    background: #334ECC;
+}
+
+/* Export Report Button */
+.btn-export-report {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--primary-active);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 8px;
+    height: 36px;
+    padding: 0 16px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, box-shadow 0.2s;
+    box-shadow: 0 3px 10px rgba(59, 91, 255, 0.28);
+    font-family: inherit;
+    white-space: nowrap;
+}
+
+.btn-export-report:hover {
+    background: #334ECC;
+    box-shadow: 0 5px 15px rgba(59, 91, 255, 0.38);
+}
+
+.btn-export-report i,
+.btn-export-report svg {
+    width: 14px;
+    height: 14px;
+}
+
+/* ==========================================================================
+   3. 4 KPI Metric Cards Grid - Fully Contained, Zero Overflow
+   ========================================================================== */
+.kpi-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 22px;
+    width: 100%;
+}
+
+.kpi-stat-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 18px 20px 14px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: var(--card-shadow);
+    min-height: 146px;
+    height: auto;
+    box-sizing: border-box;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.kpi-stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+}
+
+.kpi-card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    width: 100%;
+}
+
+.kpi-card-icon-box {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.kpi-card-icon-box i,
+.kpi-card-icon-box svg {
+    width: 19px;
+    height: 19px;
+}
+
+.kpi-card-icon-box.blue {
+    background: var(--blue-bg);
+    color: var(--primary-blue);
+}
+
+.kpi-card-icon-box.green {
+    background: var(--success-bg);
+    color: var(--success-green);
+}
+
+.kpi-card-icon-box.orange {
+    background: var(--warning-bg);
+    color: var(--warning-orange);
+}
+
+.kpi-card-icon-box.purple {
+    background: var(--purple-bg);
+    color: var(--purple);
+}
+
+.kpi-card-details {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+}
+
+.kpi-card-title {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.kpi-card-value {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.2;
+    margin-bottom: 5px;
+    letter-spacing: -0.3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.kpi-card-trend {
+    font-size: 11.5px;
+    font-weight: 500;
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    flex-wrap: wrap;
+    line-height: 1.2;
+}
+
+.trend-pill-green {
+    color: var(--success-green);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.trend-pill-red {
+    color: var(--danger-red);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.trend-period-text {
+    color: var(--text-secondary);
+    font-weight: 400;
+    white-space: nowrap;
+}
+
+/* Bottom Sparkline Curves Inside Card Boundaries */
+.kpi-card-sparkline {
+    width: 100%;
+    height: 32px;
+    margin-top: auto;
+    padding-top: 6px;
+    flex-shrink: 0;
+    position: relative;
+}
+
+.kpi-card-sparkline svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* ==========================================================================
+   4. Middle Section: Charts Grid (60% / 40%)
+   ========================================================================== */
+.reports-middle-grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.report-card-container {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 20px 22px;
+    box-shadow: var(--card-shadow);
+    display: flex;
+    flex-direction: column;
+}
+
+.report-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.report-card-title-group {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.report-card-title-group i,
+.report-card-title-group svg {
+    color: var(--primary-active);
+    width: 17px;
+    height: 17px;
+}
+
+.report-card-title-group h3 {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+/* Sales & Profit Chart Legend */
+.sales-profit-legend {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.legend-indicator {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.legend-dot-circle {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.legend-dot-circle.blue {
+    background: var(--primary-blue);
+}
+
+.legend-dot-circle.green {
+    background: var(--success-green);
+}
+
+/* Chart Canvas Wrapper */
+.chart-canvas-wrapper {
+    position: relative;
+    width: 100%;
+    height: 240px;
+}
+
+/* Revenue by Category (Donut + Legend) */
+.category-chart-layout {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    height: 240px;
+}
+
+.donut-canvas-container {
+    position: relative;
+    width: 160px;
+    height: 160px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.donut-center-info {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    pointer-events: none;
+}
+
+.donut-center-amount {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.1;
+    letter-spacing: -0.3px;
+}
+
+.donut-center-subtitle {
+    font-size: 11px;
+    color: var(--text-secondary);
+    font-weight: 500;
+    margin-top: 2px;
+}
+
+.category-legend-list {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    flex: 1;
+    padding-left: 10px;
+}
+
+.category-legend-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12.5px;
+}
+
+.category-name-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+.category-color-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.category-percentage-val {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+/* ==========================================================================
+   5. Bottom Section: Top Performing Products & Key Insights (60% / 40%)
+   ========================================================================== */
+.reports-bottom-grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 18px;
+}
+
+/* Top Performing Products Table */
+.view-all-text-link {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--primary-active);
+    text-decoration: none;
+    transition: color 0.15s;
+    cursor: pointer;
+}
+
+.view-all-text-link:hover {
+    text-decoration: underline;
+}
+
+.table-scroll-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.performing-products-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 2px;
+}
+
+.performing-products-table th {
+    text-align: left;
+    padding: 9px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--card-border);
+    white-space: nowrap;
+}
+
+.performing-products-table td {
+    padding: 12px 12px;
+    font-size: 12.5px;
+    border-bottom: 1px solid #F1F5F9;
+    color: var(--text-primary);
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+[data-theme="dark"] .performing-products-table td {
+    border-bottom-color: #1E293B;
+}
+
+.performing-products-table tr:hover td {
+    background-color: #F8FAFC;
+}
+
+[data-theme="dark"] .performing-products-table tr:hover td {
+    background-color: #1B254B;
+}
+
+.performing-products-table tr:last-child td {
+    border-bottom: none;
+}
+
+.col-rank {
+    width: 32px;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.col-product {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.col-category {
+    color: var(--text-secondary);
+}
+
+.col-units {
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.col-revenue {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.col-growth {
+    font-weight: 600;
+    color: var(--success-green);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* Key Insights Card */
+.insights-items-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-top: 2px;
+}
+
+.insight-item-box {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.insight-icon-square {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.insight-icon-square i,
+.insight-icon-square svg {
+    width: 17px;
+    height: 17px;
+}
+
+.insight-icon-square.green {
+    background: var(--success-bg);
+    color: var(--success-green);
+}
+
+.insight-icon-square.purple {
+    background: var(--purple-bg);
+    color: var(--purple);
+}
+
+.insight-icon-square.amber {
+    background: var(--warning-amber-bg);
+    color: var(--warning-amber);
+}
+
+.insight-icon-square.blue {
+    background: var(--blue-bg);
+    color: var(--primary-blue);
+}
+
+.insight-text-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.insight-text-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.insight-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 0 2px 0;
+    line-height: 1.3;
+}
+
+.insight-subtitle {
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    margin: 0;
+    line-height: 1.3;
+}
+
+.insight-details-link {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--primary-active);
+    text-decoration: none;
+    margin-left: auto;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.insight-details-link:hover {
+    text-decoration: underline;
+}
+
+/* ==========================================================================
+   Print Styling (PDF Export)
+   ========================================================================== */
+@media print {
+    .sidebar,
+    #sidebar-container,
+    .reports-header-actions,
+    .reports-controls-group,
+    .dropdown-menu-wrapper,
+    .view-all-text-link,
+    .insight-details-link {
+        display: none !important;
+    }
+    
+    .reports-page-wrapper {
+        margin-left: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+    }
+    
+    .report-card-container,
+    .kpi-stat-card {
+        box-shadow: none !important;
+        border: 1px solid #CBD5E1 !important;
+        break-inside: avoid;
+    }
+}
+
+/* ==========================================================================
+   Responsive Breakpoints
+   ========================================================================== */
+@media (max-width: 1200px) {
+    .kpi-cards-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    
+    .reports-middle-grid,
+    .reports-bottom-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .reports-page-wrapper {
+        margin-left: 0 !important;
+        width: 100vw !important;
+        max-width: 100vw !important;
+        padding: 16px;
+    }
+    
+    .reports-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .reports-header-actions {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+    
+    .header-search-container {
+        width: 100%;
+    }
+    
+    .kpi-cards-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .reports-subbar {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .reports-controls-group {
+        width: 100%;
+        justify-content: space-between;
+    }
+}

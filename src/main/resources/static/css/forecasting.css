@@ -1,0 +1,1585 @@
+/* ==========================================================================
+   Quantix Forecasting Page Stylesheet - v2.01
+   Pixel-Perfect Implementation of Quantix Forecasting Design Reference
+   Full Container Alignment, Zero Overflow at 100% Zoom, Responsive SaaS Grid
+   ========================================================================== */
+
+:root {
+    --bg-page: #F8FAFC;
+    --card-bg: #FFFFFF;
+    --card-border: #E2E8F0;
+    --card-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    
+    --text-primary: #0F172A;
+    --text-secondary: #64748B;
+    --text-muted: #94A3B8;
+    
+    --primary-blue: #3B82F6;
+    --primary-active: #3B5BFF;
+    --primary-indigo: #4F46E5;
+    
+    --success-green: #10B981;
+    --success-bg: #ECFDF5;
+    
+    --warning-orange: #F97316;
+    --warning-bg: #FFF7ED;
+    --warning-amber: #F59E0B;
+    --warning-amber-bg: #FFFBEB;
+    
+    --danger-red: #EF4444;
+    --danger-bg: #FEF2F2;
+    
+    --purple: #8B5CF6;
+    --purple-bg: #F5F3FF;
+    
+    --cyan: #0EA5E9;
+    --cyan-bg: #E0F2FE;
+    
+    --blue-bg: #EFF6FF;
+}
+
+[data-theme="dark"] {
+    --bg-page: #0B132B;
+    --card-bg: #111C44;
+    --card-border: #1E293B;
+    --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    
+    --text-primary: #F8FAFC;
+    --text-secondary: #94A3B8;
+    --text-muted: #64748B;
+    
+    --success-bg: rgba(16, 185, 129, 0.15);
+    --warning-bg: rgba(249, 115, 22, 0.15);
+    --warning-amber-bg: rgba(245, 158, 11, 0.15);
+    --danger-bg: rgba(239, 68, 68, 0.15);
+    --purple-bg: rgba(139, 92, 246, 0.15);
+    --cyan-bg: rgba(14, 165, 233, 0.15);
+    --blue-bg: rgba(59, 130, 246, 0.15);
+}
+
+/* Global Reset */
+html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background-color: var(--bg-page);
+    font-family: 'Poppins', sans-serif;
+    color: var(--text-primary);
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    box-sizing: border-box;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+/* Dashboard Shell Layout */
+.dashboard-layout {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+    background-color: var(--bg-page);
+}
+
+/* Page Wrapper - Precisely Offset from Fixed 240px Sidebar */
+.forecasting-page-wrapper {
+    margin-left: 240px !important;
+    width: calc(100% - 240px) !important;
+    max-width: calc(100% - 240px) !important;
+    min-height: 100vh;
+    padding: 22px 26px 44px 26px;
+    box-sizing: border-box !important;
+    background-color: var(--bg-page);
+    overflow-x: hidden;
+    overflow-y: visible;
+}
+
+/* ==========================================================================
+   1. Single Top Header
+   ========================================================================== */
+.forecasting-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+    gap: 16px;
+    flex-wrap: nowrap;
+    width: 100%;
+}
+
+.forecasting-title-area h1 {
+    font-size: 25px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+    line-height: 1.2;
+    letter-spacing: -0.3px;
+    white-space: nowrap;
+}
+
+.forecasting-title-area p {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin: 3px 0 0 0;
+    font-weight: 400;
+    white-space: nowrap;
+}
+
+.forecasting-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+/* Search Box */
+.header-search-container {
+    position: relative;
+    width: 280px;
+}
+
+.header-search-container i,
+.header-search-container svg {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    width: 15px;
+    height: 15px;
+    pointer-events: none;
+}
+
+.header-search-input {
+    width: 100%;
+    height: 38px;
+    padding: 0 32px 0 36px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 9px;
+    font-size: 12.5px;
+    color: var(--text-primary);
+    outline: none;
+    box-sizing: border-box;
+    font-family: inherit;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.header-search-input:focus {
+    border-color: var(--primary-active);
+    box-shadow: 0 0 0 3px rgba(59, 91, 255, 0.12);
+}
+
+.header-search-input::placeholder {
+    color: var(--text-muted);
+}
+
+.clear-search-btn {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    font-size: 16px;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+}
+
+.clear-search-btn:hover {
+    color: var(--text-primary);
+}
+
+/* Icon Buttons */
+.icon-action-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--text-secondary);
+    transition: all 0.2s;
+    position: relative;
+    padding: 0;
+}
+
+.icon-action-btn:hover {
+    color: var(--primary-active);
+    border-color: #CBD5E1;
+    background: #F8FAFC;
+}
+
+[data-theme="dark"] .icon-action-btn:hover {
+    background: #1B254B;
+    border-color: #334155;
+}
+
+.icon-action-btn i,
+.icon-action-btn svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* Red Notification Badge */
+.header-notif-badge {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    background: var(--danger-red);
+    color: #FFFFFF;
+    font-size: 10px;
+    font-weight: 700;
+    min-width: 16px;
+    height: 16px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 3px;
+    border: 2px solid var(--card-bg);
+}
+
+/* User Profile Pill */
+.header-user-btn {
+    height: 38px;
+    padding: 0 12px 0 10px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.header-user-btn:hover {
+    border-color: #CBD5E1;
+}
+
+[data-theme="dark"] .header-user-btn:hover {
+    border-color: #334155;
+}
+
+.header-user-icon {
+    width: 16px;
+    height: 16px;
+    color: var(--text-secondary);
+}
+
+.header-user-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.header-chevron-icon {
+    width: 13px;
+    height: 13px;
+    color: var(--text-secondary);
+}
+
+/* ==========================================================================
+   Dropdowns & Modals
+   ========================================================================== */
+.dropdown-menu-wrapper {
+    position: relative;
+}
+
+.custom-dropdown-box {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    min-width: 210px;
+    z-index: 1000;
+    padding: 8px 0;
+}
+
+.custom-dropdown-box.active {
+    display: block;
+}
+
+.custom-dropdown-title {
+    padding: 8px 16px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+}
+
+.custom-dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 16px;
+    font-size: 12.5px;
+    color: var(--text-primary);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.custom-dropdown-item i,
+.custom-dropdown-item svg {
+    width: 15px;
+    height: 15px;
+}
+
+.custom-dropdown-item:hover {
+    background: #F1F5F9;
+}
+
+[data-theme="dark"] .custom-dropdown-item:hover {
+    background: #1B254B;
+}
+
+.custom-dropdown-item.active {
+    color: var(--primary-active);
+    font-weight: 600;
+}
+
+.custom-dropdown-divider {
+    height: 1px;
+    background: var(--card-border);
+    margin: 6px 0;
+}
+
+.custom-dropdown-reset {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: color 0.15s;
+}
+
+.custom-dropdown-reset:hover {
+    color: var(--primary-active);
+}
+
+.dropdown-header-bar {
+    padding: 11px 16px;
+    font-weight: 600;
+    font-size: 13px;
+    border-bottom: 1px solid var(--card-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.badge-count {
+    background: var(--danger-red);
+    color: #fff;
+    font-size: 10px;
+    padding: 1px 7px;
+    border-radius: 10px;
+    font-weight: 700;
+}
+
+.custom-dropdown-footer-link {
+    display: flex;
+    justify-content: center;
+    padding: 9px 16px;
+    font-size: 12.5px;
+    color: var(--primary-active);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.custom-dropdown-footer-link:hover {
+    text-decoration: underline;
+}
+
+.dropdown-profile-info {
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--card-border);
+}
+
+.dropdown-profile-name {
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.dropdown-profile-email {
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+.text-danger {
+    color: var(--danger-red) !important;
+}
+
+/* ==========================================================================
+   2. Forecasting Toolbar: Tabs + Date Picker
+   ========================================================================== */
+.forecasting-subbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+    gap: 12px;
+    flex-wrap: nowrap;
+    width: 100%;
+}
+
+.forecasting-tabs-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 1;
+    overflow-x: auto;
+}
+
+.forecast-tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+.forecast-tab-btn i,
+.forecast-tab-btn svg {
+    width: 15px;
+    height: 15px;
+    color: var(--text-secondary);
+    transition: color 0.2s;
+}
+
+.forecast-tab-btn:hover:not(.active) {
+    color: var(--text-primary);
+    background: rgba(0, 0, 0, 0.04);
+}
+
+[data-theme="dark"] .forecast-tab-btn:hover:not(.active) {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.forecast-tab-btn.active {
+    background: var(--primary-active);
+    color: #FFFFFF;
+    font-weight: 600;
+    box-shadow: 0 3px 10px rgba(59, 91, 255, 0.28);
+}
+
+.forecast-tab-btn.active i,
+.forecast-tab-btn.active svg {
+    color: #FFFFFF;
+}
+
+.forecasting-controls-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.date-range-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    height: 36px;
+    padding: 0 14px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: border-color 0.2s;
+    user-select: none;
+    white-space: nowrap;
+}
+
+.date-range-pill:hover {
+    border-color: #CBD5E1;
+}
+
+[data-theme="dark"] .date-range-pill:hover {
+    border-color: #334155;
+}
+
+.date-range-pill i,
+.date-range-pill svg {
+    color: var(--text-secondary);
+    width: 14px;
+    height: 14px;
+}
+
+.date-picker-modal {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    padding: 14px;
+    z-index: 1000;
+    width: 260px;
+}
+
+.date-picker-modal.active {
+    display: block;
+}
+
+.date-modal-header {
+    font-weight: 600;
+    font-size: 12.5px;
+    margin-bottom: 8px;
+    color: var(--text-primary);
+}
+
+.date-preset-btn {
+    display: block;
+    width: 100%;
+    padding: 7px 10px;
+    text-align: left;
+    background: none;
+    border: none;
+    border-radius: 6px;
+    font-size: 12px;
+    color: var(--text-primary);
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s;
+    margin-bottom: 2px;
+}
+
+.date-preset-btn:hover {
+    background: #F1F5F9;
+    color: var(--primary-active);
+}
+
+[data-theme="dark"] .date-preset-btn:hover {
+    background: #1B254B;
+}
+
+.date-preset-btn.active {
+    background: rgba(59, 91, 255, 0.08);
+    color: var(--primary-active);
+    font-weight: 600;
+}
+
+/* ==========================================================================
+   3. Unified 2-Column Dashboard Layout
+   ========================================================================== */
+.forecasting-dashboard-layout {
+    display: grid;
+    grid-template-columns: 1fr 260px;
+    gap: 16px;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.forecasting-left-column {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+    width: 100%;
+}
+
+.forecasting-right-rail {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+    width: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   Row 1: 4 KPI Cards Grid
+   -------------------------------------------------------------------------- */
+.forecast-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+}
+
+.kpi-stat-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 12px 14px 6px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: var(--card-shadow);
+    min-height: 128px;
+    box-sizing: border-box;
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.kpi-stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+}
+
+.kpi-card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+}
+
+.kpi-card-icon-box {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.kpi-card-icon-box i,
+.kpi-card-icon-box svg {
+    width: 16px;
+    height: 16px;
+}
+
+.kpi-card-icon-box.purple {
+    background: var(--purple-bg);
+    color: var(--purple);
+}
+
+.kpi-card-icon-box.green {
+    background: var(--success-bg);
+    color: var(--success-green);
+}
+
+.kpi-card-icon-box.orange {
+    background: var(--warning-bg);
+    color: var(--warning-orange);
+}
+
+.kpi-card-icon-box.red {
+    background: var(--danger-bg);
+    color: var(--danger-red);
+}
+
+.kpi-card-details {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+}
+
+.kpi-card-title {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: 2px;
+    white-space: normal;
+    line-height: 1.25;
+}
+
+.kpi-card-value {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.2;
+    margin-bottom: 2px;
+    letter-spacing: -0.3px;
+    white-space: nowrap;
+}
+
+.kpi-card-trend {
+    font-size: 10px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    flex-wrap: wrap;
+    line-height: 1.2;
+}
+
+.trend-pill-green {
+    color: var(--success-green);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.trend-pill-red {
+    color: var(--danger-red);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.trend-period-text {
+    color: var(--text-secondary);
+    font-weight: 400;
+    white-space: nowrap;
+    font-size: 9.5px;
+}
+
+.kpi-card-sparkline {
+    width: 100%;
+    height: 26px;
+    margin-top: auto;
+    padding-top: 2px;
+    flex-shrink: 0;
+    position: relative;
+}
+
+.kpi-card-sparkline svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* --------------------------------------------------------------------------
+   Row 2: 2 Charts Grid (Demand Overview + Forecast by Category)
+   -------------------------------------------------------------------------- */
+.forecast-charts-grid {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 14px;
+    width: 100%;
+    min-width: 0;
+}
+
+.report-card-container {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    box-shadow: var(--card-shadow);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.report-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.report-card-title-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.report-card-title-group i,
+.report-card-title-group svg {
+    color: var(--primary-active);
+    width: 16px;
+    height: 16px;
+}
+
+.report-card-title-group h3 {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.demand-chart-card,
+.category-chart-card {
+    height: 290px;
+}
+
+/* Demand Forecast Chart Legend & Indicator */
+.forecast-legend-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+.legend-indicator {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.legend-dot-circle {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.legend-dot-circle.blue {
+    background: var(--primary-blue);
+}
+
+.legend-diamond {
+    width: 6px;
+    height: 6px;
+    transform: rotate(45deg);
+    display: inline-block;
+}
+
+.legend-diamond.purple {
+    background: #8B5CF6;
+}
+
+/* Canvas Wrapper with Forecast Period Badge */
+.chart-canvas-wrapper {
+    position: relative;
+    width: 100%;
+    height: 225px;
+}
+
+.forecast-period-indicator {
+    position: absolute;
+    top: 4px;
+    left: 56%;
+    background: rgba(245, 243, 255, 0.95);
+    border: 1px solid #DDD6FE;
+    color: #7C3AED;
+    padding: 2px 9px;
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    pointer-events: none;
+    z-index: 5;
+}
+
+[data-theme="dark"] .forecast-period-indicator {
+    background: rgba(139, 92, 246, 0.2);
+    border-color: #8B5CF6;
+    color: #C4B5FD;
+}
+
+/* Forecast by Category */
+.category-chart-layout {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 225px;
+}
+
+.donut-canvas-container {
+    position: relative;
+    width: 140px;
+    height: 140px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.donut-center-info {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    pointer-events: none;
+}
+
+.donut-center-amount {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.1;
+    letter-spacing: -0.3px;
+}
+
+.donut-center-subtitle {
+    font-size: 10px;
+    color: var(--text-secondary);
+    font-weight: 500;
+    margin-top: 2px;
+}
+
+.category-legend-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    padding-left: 6px;
+}
+
+.category-legend-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11.5px;
+}
+
+.category-name-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+.category-color-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.category-percentage-val {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+/* --------------------------------------------------------------------------
+   Row 3: 2 Bottom Cards (AI Restock Recommendations + Upload Invoice)
+   -------------------------------------------------------------------------- */
+.forecast-bottom-cards-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 14px;
+    width: 100%;
+    min-width: 0;
+}
+
+/* Card 1: AI Restock Recommendations Table */
+.restock-card {
+    min-height: 310px;
+}
+
+.restock-card .table-scroll-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.restock-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 2px;
+}
+
+.restock-table th {
+    text-align: left;
+    padding: 7px 8px;
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--card-border);
+    white-space: nowrap;
+}
+
+.restock-table th .sub-th {
+    font-size: 9px;
+    color: var(--text-muted);
+}
+
+.restock-table td {
+    padding: 8px 8px;
+    font-size: 11.5px;
+    border-bottom: 1px solid #F1F5F9;
+    color: var(--text-primary);
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+[data-theme="dark"] .restock-table td {
+    border-bottom-color: #1E293B;
+}
+
+.restock-table tr:hover td {
+    background-color: #F8FAFC;
+}
+
+[data-theme="dark"] .restock-table tr:hover td {
+    background-color: #1B254B;
+}
+
+.restock-table tr:last-child td {
+    border-bottom: none;
+}
+
+.product-item-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+}
+
+.product-thumb {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    background: #0F172A;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFFFFF;
+    flex-shrink: 0;
+}
+
+[data-theme="dark"] .product-thumb {
+    background: #1E293B;
+    color: #FFFFFF;
+}
+
+.product-thumb i,
+.product-thumb svg {
+    width: 13px;
+    height: 13px;
+    color: #FFFFFF;
+}
+
+.col-stock, .col-demand {
+    font-weight: 500;
+}
+
+.restock-pill {
+    background: #ECFDF5;
+    color: #10B981;
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 12px;
+    display: inline-block;
+}
+
+[data-theme="dark"] .restock-pill {
+    background: rgba(16, 185, 129, 0.15);
+}
+
+/* Card 2: Upload Invoice */
+.upload-invoice-card {
+    min-height: 310px;
+    display: flex;
+    flex-direction: column;
+}
+
+.invoice-upload-description {
+    font-size: 11px;
+    color: var(--text-secondary);
+    line-height: 1.35;
+    margin: 0 0 10px 0;
+}
+
+.invoice-dropzone {
+    border: 2px dashed #CBD5E1;
+    border-radius: 10px;
+    padding: 16px 14px;
+    text-align: center;
+    background: #F8FAFC;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    flex: 1;
+}
+
+[data-theme="dark"] .invoice-dropzone {
+    background: #111C44;
+    border-color: #334155;
+}
+
+.invoice-dropzone:hover,
+.invoice-dropzone.dragover {
+    border-color: var(--primary-active);
+    background: #EFF6FF;
+}
+
+[data-theme="dark"] .invoice-dropzone:hover,
+[data-theme="dark"] .invoice-dropzone.dragover {
+    background: rgba(59, 91, 255, 0.1);
+}
+
+.dropzone-icon-box {
+    width: 32px;
+    height: 32px;
+    border-radius: 7px;
+    background: #FFFFFF;
+    border: 1px solid var(--card-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-active);
+    margin-bottom: 2px;
+}
+
+.dropzone-icon-box i,
+.dropzone-icon-box svg {
+    width: 16px;
+    height: 16px;
+}
+
+.dropzone-main-text {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.dropzone-or-text {
+    font-size: 10.5px;
+    color: var(--text-muted);
+}
+
+.btn-choose-file {
+    background: var(--primary-active);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 6px;
+    padding: 5px 16px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    margin: 3px 0;
+    font-family: inherit;
+    transition: background 0.15s;
+}
+
+.btn-choose-file:hover {
+    background: #334ECC;
+}
+
+.dropzone-support-text {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+/* Upload Progress */
+.upload-progress-container {
+    margin-top: 8px;
+    padding: 8px 12px;
+    background: #F1F5F9;
+    border-radius: 8px;
+}
+
+[data-theme="dark"] .upload-progress-container {
+    background: #1E293B;
+}
+
+.progress-info-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 500;
+    margin-bottom: 5px;
+}
+
+.progress-bar-track {
+    width: 100%;
+    height: 5px;
+    background: #E2E8F0;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+[data-theme="dark"] .progress-bar-track {
+    background: #334155;
+}
+
+.progress-bar-fill {
+    width: 0%;
+    height: 100%;
+    background: var(--primary-active);
+    transition: width 0.3s ease;
+}
+
+/* ==========================================================================
+   4. Right Rail Components (AI Banner, Recent Uploads, Automation Status)
+   ========================================================================== */
+/* Right Card 1: AI Forecasting Banner */
+.ai-forecast-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    box-shadow: var(--card-shadow);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 128px;
+    box-sizing: border-box;
+}
+
+.ai-card-content {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.ai-badge-circle {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #3B5BFF 0%, #7C3AED 100%);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 13px;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(59, 91, 255, 0.3);
+}
+
+.ai-text-group h4 {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.ai-text-group p {
+    margin: 2px 0 0 0;
+    font-size: 10.5px;
+    color: var(--text-secondary);
+}
+
+.btn-run-forecast {
+    background: var(--primary-active);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 7px;
+    width: 100%;
+    height: 32px;
+    font-weight: 600;
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    margin-top: 10px;
+    transition: background 0.2s, box-shadow 0.2s, transform 0.15s;
+    box-shadow: 0 3px 10px rgba(59, 91, 255, 0.28);
+    font-family: inherit;
+}
+
+.btn-run-forecast:hover {
+    background: #334ECC;
+    transform: translateY(-1px);
+    box-shadow: 0 5px 14px rgba(59, 91, 255, 0.35);
+}
+
+.btn-run-forecast i,
+.btn-run-forecast svg {
+    width: 14px;
+    height: 14px;
+}
+
+/* Right Card 2: Recent Uploads Card */
+.recent-uploads-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    box-shadow: var(--card-shadow);
+    display: flex;
+    flex-direction: column;
+    height: 290px;
+    box-sizing: border-box;
+}
+
+.recent-uploads-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.recent-uploads-header h4 {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.view-all-link {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--primary-active);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.view-all-link:hover {
+    text-decoration: underline;
+}
+
+.uploads-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.upload-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 5px 0;
+    border-bottom: 1px solid #F1F5F9;
+}
+
+[data-theme="dark"] .upload-item {
+    border-bottom-color: #1E293B;
+}
+
+.upload-item:last-child {
+    border-bottom: none;
+}
+
+.upload-icon-box {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.upload-icon-box i,
+.upload-icon-box svg {
+    width: 14px;
+    height: 14px;
+}
+
+.upload-icon-box.pdf {
+    background: #FEF2F2;
+    color: #EF4444;
+}
+
+.upload-icon-box.excel {
+    background: #ECFDF5;
+    color: #10B981;
+}
+
+.upload-icon-box.csv {
+    background: #ECFDF5;
+    color: #10B981;
+}
+
+.upload-details {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+}
+
+.upload-filename {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.upload-timestamp {
+    font-size: 9.5px;
+    color: var(--text-muted);
+}
+
+.status-badge-processed {
+    background: #ECFDF5;
+    color: #10B981;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 10px;
+    white-space: nowrap;
+}
+
+[data-theme="dark"] .status-badge-processed {
+    background: rgba(16, 185, 129, 0.15);
+}
+
+/* Right Card 3: Automation Status Card */
+.automation-status-card {
+    min-height: 310px;
+    display: flex;
+    flex-direction: column;
+}
+
+.automation-active-box {
+    margin-bottom: 12px;
+}
+
+.automation-status-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #10B981;
+    font-weight: 700;
+    font-size: 13.5px;
+}
+
+.automation-status-title i,
+.automation-status-title svg {
+    width: 15px;
+    height: 15px;
+}
+
+.automation-status-time {
+    font-size: 10.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
+    display: block;
+}
+
+.automation-checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.checklist-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+.checklist-item i,
+.checklist-item svg {
+    width: 14px;
+    height: 14px;
+    color: #10B981;
+    flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Toast Notifications
+   ========================================================================== */
+.forecast-toast {
+    position: fixed;
+    bottom: 24px;
+    right: 28px;
+    background: #0F172A;
+    color: #FFFFFF;
+    padding: 11px 18px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 500;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    z-index: 9999;
+    opacity: 0;
+    transform: translateY(15px);
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+}
+
+.forecast-toast.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Keyframe Animations */
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.spin-icon {
+    animation: spin 1s linear infinite;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ==========================================================================
+   Responsive Breakpoints
+   ========================================================================== */
+@media (max-width: 1200px) {
+    .forecasting-dashboard-layout {
+        grid-template-columns: 1fr;
+    }
+    
+    .forecasting-right-rail {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+    }
+    
+    .recent-uploads-card,
+    .automation-status-card {
+        height: auto;
+        min-height: 200px;
+    }
+}
+
+@media (max-width: 900px) {
+    .forecast-kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .forecast-charts-grid,
+    .forecast-bottom-cards-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .forecasting-right-rail {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .forecast-kpi-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .forecasting-page-wrapper {
+        margin-left: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 14px;
+    }
+    
+    .forecasting-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .header-search-container {
+        width: 100%;
+    }
+}

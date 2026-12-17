@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="/js/runtime-config.js?v=1"></script>
+    <script src="/js/api-config.js?v=1"></script>
+    <title>Warehouses - Quantix Inventory</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/products.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/stock.css">
+    <link rel="stylesheet" href="css/warehouses.css?v=2">
+    <style>
+        /* Force CSS overrides due to caching */
+        html, body {
+            overflow-y: auto !important;
+            height: auto !important;
+        }
+        /* CRITICAL LAYOUT FIX: Prevent collision with sidebar */
+        .main-wrapper {
+            margin-left: 260px !important;
+            width: calc(100vw - 260px) !important;
+            max-width: calc(100vw - 260px) !important;
+            display: block !important;
+            box-sizing: border-box !important;
+            overflow-x: hidden !important;
+            overflow-y: visible !important;
+            height: auto !important;
+        }
+        .dashboard-content {
+            display: block !important;
+            margin-left: 0 !important;
+            width: 100% !important;
+            padding: 24px !important;
+            box-sizing: border-box !important;
+            overflow-y: visible !important;
+            height: auto !important;
+        }
+
+        .page-title {
+            white-space: nowrap !important;
+            font-size: 28px !important;
+            line-height: 1.2 !important;
+        }
+        
+        .page-subtitle {
+            white-space: nowrap !important;
+            font-size: 13px !important;
+            margin-top: 2px !important;
+            color: #64748b;
+        }
+
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .search-bar {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .search-bar i {
+            position: absolute;
+            left: 12px;
+            color: #64748b;
+            width: 18px;
+            height: 18px;
+        }
+        .search-bar input {
+            padding: 10px 16px 10px 40px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            width: 250px;
+            outline: none;
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-left: 16px;
+            padding-left: 16px;
+            border-left: 1px solid #e2e8f0;
+        }
+        .notifications {
+            position: relative;
+            cursor: pointer;
+            color: #64748b;
+        }
+        .notifications .badge {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            background: #ef4444;
+            color: white;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+        .profile-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .profile-info img {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+        }
+
+        .summary-cards {
+            gap: 12px !important;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            margin-bottom: 24px;
+        }
+        .summary-cards .card {
+            flex-direction: row !important;
+            align-items: center !important;
+            padding: 12px 12px !important;
+            height: auto !important;
+            gap: 10px !important;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        .card-details {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .card-title {
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 500;
+        }
+        .card-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1e293b;
+            margin: 2px 0;
+        }
+        .card-subtext {
+            font-size: 11px;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .card-subtext.orange span { color: #f59e0b; font-weight: 600; }
+        .card-subtext.green span { color: #10b981; font-weight: 600; }
+        
+        /* Specific colors */
+        .icon-blue { background: #e0e7ff; color: #4f46e5; }
+        .icon-green { background: #dcfce7; color: #10b981; }
+        .icon-orange { background: #fef3c7; color: #f59e0b; }
+        .icon-red { background: #fee2e2; color: #ef4444; }
+
+        .progress-bar-bg {
+            background-color: #f1f5f9;
+            height: 8px;
+            border-radius: 4px;
+            width: 100%;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+        }
+        .fill-purple { background-color: #8b5cf6; }
+        .fill-green { background-color: #10b981; }
+        .fill-blue { background-color: #3b82f6; }
+        .fill-orange { background-color: #f59e0b; }
+        
+        .utilization-cell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 150px;
+        }
+        .util-bar-container {
+            flex-grow: 1;
+        }
+        .util-text {
+            font-size: 12px;
+            font-weight: 600;
+            color: #475569;
+            min-width: 40px;
+        }
+
+        .status-pill {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .status-active { background: #dcfce7; color: #166534; }
+        .status-inactive { background: #fee2e2; color: #991b1b; }
+        
+        .bottom-panels {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-top: 24px;
+        }
+        
+        .panel {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        
+        .panel h3 {
+            font-size: 16px;
+            color: #1e293b;
+            margin-bottom: 16px;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .panel h3 a {
+            font-size: 12px;
+            color: #4f46e5;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .donut-chart-container {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            margin: 0 auto;
+        }
+        .donut-chart {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: conic-gradient(#8b5cf6 0% 66.1%, #f1f5f9 66.1% 100%);
+        }
+        .donut-inner {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 110px;
+            height: 110px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .donut-inner h4 {
+            font-size: 24px;
+            margin: 0;
+            color: #1e293b;
+        }
+        .donut-inner span {
+            font-size: 10px;
+            color: #64748b;
+            text-align: center;
+            line-height: 1.2;
+        }
+        
+        .capacity-stats {
+            margin-bottom: 15px;
+        }
+        .cap-stat {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+        .cap-stat span:first-child { color: #64748b; }
+        .cap-stat span:last-child { color: #1e293b; font-weight: 600; }
+        
+        .stacked-bar {
+            height: 10px;
+            border-radius: 5px;
+            display: flex;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+        .stacked-used { width: 66.1%; background: #f59e0b; }
+        .stacked-avail { width: 33.9%; background: #10b981; }
+
+        .top-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .top-list-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .top-list-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #475569;
+            font-weight: 500;
+        }
+        
+        .inventory-bar-chart {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            height: 150px;
+            padding-top: 20px;
+        }
+        .bar-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            width: 15%;
+        }
+        .bar-fill {
+            width: 100%;
+            background: #4f46e5;
+            border-radius: 4px 4px 0 0;
+            position: relative;
+        }
+        .bar-label {
+            font-size: 10px;
+            color: #64748b;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            width: 100%;
+            text-align: center;
+        }
+        .bar-tooltip {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e293b;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 10px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .bar-fill:hover .bar-tooltip { opacity: 1; }
+
+    </style>
+    <link rel="stylesheet" href="/css/header.css">
+</head>
+<body class="light-mode">
+    <div id="sidebar-container"></div>
+
+    <div class="main-wrapper">
+        <!-- STANDARDIZED HEADER -->
+            <header class="top-header">
+                <div class="header-titles">
+                    <h2>Warehouses</h2>
+                    <p>Manage warehouse locations and stock distribution.</p>
+                </div>
+                <div class="header-actions">
+                    <div class="header-search">
+                        <span class="search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+                        <input type="text" id="mainSearch" placeholder="Search warehouses...">
+                    </div>
+                    <button class="icon-btn outline" title="Filter" id="headerFilterBtn"><i class="fa-solid fa-filter"></i></button>
+                    <button class="icon-btn outline" title="Download" id="downloadBtn"><i class="fa-solid fa-download"></i></button>
+                    <button class="primary-btn" id="addWarehouseBtn"><i class="fa-solid fa-plus"></i> Add Warehouse</button>
+                    <button class="icon-btn outline" id="themeToggleBtn" title="Toggle Theme">
+                        <i data-lucide="sun" id="themeIcon"></i>
+                    </button>
+                    <div class="notification-wrapper">
+                        <button class="icon-btn outline" id="notifBtn" title="Notifications">
+                            <i data-lucide="bell"></i>
+                            <span class="notif-badge" id="headerNotifBadge" style="display: none;">0</span>
+                        </button>
+                        <div class="dropdown-menu notif-dropdown" id="notifDropdown">
+                            <div class="dropdown-header">
+                                <span>Notifications</span>
+                                <button type="button" class="mark-all-read-link" id="headerMarkAllRead">Mark all as read</button>
+                            </div>
+                            <div class="notif-list-container" id="headerNotifList"></div>
+                            <div class="dropdown-footer">
+                                <a href="notifications.html" class="view-all-notif-link">View All Notifications</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="profile-wrapper">
+                        <button class="profile-btn" id="profileBtn">
+                            <div class="profile-avatar"><i class="fa-solid fa-user"></i></div>
+                            <span>Admin</span>
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </button>
+                        <div class="dropdown-menu profile-dropdown" id="profileDropdown">
+                            <div class="dropdown-item"><i class="fa-regular fa-user"></i> My Profile</div>
+                            <a href="settings.html" class="dropdown-item"><i class="fa-solid fa-gear"></i> Settings</a>
+                            <div class="dropdown-divider"></div>
+                            <a href="login.html" class="dropdown-item text-danger"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+        <main class="dashboard-content">
+            <!-- Summary Cards -->
+            <div class="summary-cards">
+                <div class="card">
+                    <div class="card-icon blue">
+                        <i class="fa-solid fa-building"></i>
+                    </div>
+                    <div class="card-details">
+                        <span class="card-title">Total Warehouses</span>
+                        <h3 class="card-value" id="totalWarehouses">0</h3>
+                        <div class="card-trend positive">
+                            <i class="fa-solid fa-arrow-up"></i> 5% <span>from last month</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-icon green">
+                        <i class="fa-solid fa-boxes-stacked"></i>
+                    </div>
+                    <div class="card-details">
+                        <span class="card-title">Total Capacity</span>
+                        <h3 class="card-value" id="totalCapacity">0</h3>
+                        <div class="card-trend positive">
+                            <i class="fa-solid fa-arrow-up"></i> 12% <span>from last month</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-icon orange">
+                        <i class="fa-solid fa-box-open"></i>
+                    </div>
+                    <div class="card-details">
+                        <span class="card-title">Utilized Capacity</span>
+                        <h3 class="card-value" id="utilizedCapacity">0</h3>
+                        <div class="card-trend negative">
+                            <i class="fa-solid fa-arrow-down"></i> 2% <span>from last month</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-icon red">
+                        <i class="fa-solid fa-chart-pie"></i>
+                    </div>
+                    <div class="card-details">
+                        <span class="card-title">Available Capacity</span>
+                        <h3 class="card-value" id="availCapacity">0</h3>
+                        <div class="card-trend positive">
+                            <i class="fa-solid fa-arrow-up"></i> 8% <span>from last month</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table Section -->
+            <div class="table-section" id="tableSection">
+                <div class="table-header" style="display: flex; justify-content: flex-start; align-items: center; gap: 24px; margin-bottom: 20px;">
+                    <h2 style="font-size: 18px; font-weight: 600; color: #1e293b; margin: 0; white-space: nowrap;">Warehouse List</h2>
+                    <div class="table-filters" style="display: flex; align-items: center; gap: 12px; flex-wrap: nowrap;">
+                        <div class="table-search-box" style="position: relative; width: 280px;">
+                            <span class="search-icon" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #94A3B8; display: flex; align-items: center; justify-content: center;"><i data-lucide="search" style="width: 16px; height: 16px;"></i></span>
+                            <input type="text" id="tableSearch" placeholder="Search warehouse..." style="width: 100%; padding: 10px 16px 10px 40px; border: 1px solid #E2E8F0; border-radius: 12px; font-size: 13px; outline: none; box-sizing: border-box;">
+                        </div>
+                        <select class="custom-select" id="statusFilter" style="padding: 10px 36px 10px 16px; border: 1px solid #E2E8F0; border-radius: 12px; font-size: 13px; color: #475569; outline: none; background: white url('data:image/svg+xml;charset=UTF-8,%3csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%2394A3B8\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3e%3cpolyline points=\'6 9 12 15 18 9\'%3e%3c/polyline%3e%3c/svg%3e') no-repeat right 12px center; background-size: 14px; appearance: none; cursor: pointer;">
+                            <option value="">All Status</option>
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+                        <select class="custom-select" id="locationFilter" style="padding: 10px 36px 10px 16px; border: 1px solid #E2E8F0; border-radius: 12px; font-size: 13px; color: #475569; outline: none; background: white url('data:image/svg+xml;charset=UTF-8,%3csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%2394A3B8\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3e%3cpolyline points=\'6 9 12 15 18 9\'%3e%3c/polyline%3e%3c/svg%3e') no-repeat right 12px center; background-size: 14px; appearance: none; cursor: pointer;">
+                            <option value="">All Locations</option>
+                        </select>
+                        <button class="secondary-btn" id="resetFiltersBtn" style="padding: 10px 16px; border: 1px solid #E2E8F0; border-radius: 12px; background: white; font-size: 13px; font-weight: 500; cursor: pointer; color: #475569; white-space: nowrap;">Reset</button>
+                    </div>
+                </div>
+                
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Warehouse Name</th>
+                                <th>Code</th>
+                                <th>Location</th>
+                                <th>Capacity (Units)</th>
+                                <th>Used (Units)</th>
+                                <th>Available (Units)</th>
+                                <th>Utilization</th>
+                                <th>Status</th>
+                                <th>Manager</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="warehouseTableBody">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="table-pagination" style="display: flex; justify-content: space-between; align-items: center; padding: 20px 0 0; margin-top: auto; width: 100%; box-sizing: border-box;">
+                    <span class="pagination-info" id="paginationInfo" style="font-size: 13px; color: #64748B;">Showing 1 to 8 of 248 items</span>
+                    <div class="pagination-controls" style="display: flex; align-items: center; gap: 6px;">
+                        <button class="page-btn" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border: 1px solid #E2E8F0; background: white; border-radius: 8px; cursor: pointer; color: #475569;"><i data-lucide="chevron-left" style="width: 16px; height: 16px;"></i></button>
+                        <button class="page-btn active" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border: 1px solid #8B5CF6; background: #8B5CF6; color: white; border-radius: 8px; cursor: pointer; font-weight: 500;">1</button>
+                        <button class="page-btn" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border: 1px solid #E2E8F0; background: white; border-radius: 8px; cursor: pointer; color: #475569;">2</button>
+                        <button class="page-btn" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border: 1px solid #E2E8F0; background: white; border-radius: 8px; cursor: pointer; color: #475569;">3</button>
+                        <span style="color: #94A3B8; margin: 0 4px;">...</span>
+                        <button class="page-btn" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border: 1px solid #E2E8F0; background: white; border-radius: 8px; cursor: pointer; color: #475569;">10</button>
+                        <button class="page-btn" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border: 1px solid #E2E8F0; background: white; border-radius: 8px; cursor: pointer; color: #475569;"><i data-lucide="chevron-right" style="width: 16px; height: 16px;"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Cards -->
+            <div class="bottom-cards-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 24px; margin-bottom: 40px;">
+                
+                <div class="card" style="padding: 24px; min-height: 280px; display: flex; flex-direction: column !important; align-items: stretch !important;">
+                    <div class="card-header" style="margin-bottom: 24px;">
+                        <h3 style="font-size: 15px; font-weight: 600; color: #1e293b; margin: 0;">Warehouse Utilization</h3>
+                    </div>
+                    <div style="display: flex; align-items: center; justify-content: space-between; flex: 1;">
+                        <div class="donut-chart-container" style="position: relative; width: 120px; height: 120px; flex-shrink: 0;">
+                            <svg viewBox="0 0 100 100" style="width: 100%; height: 100%; transform: rotate(-90deg);">
+                                <circle cx="50" cy="50" r="40" fill="none" stroke="#f1f5f9" stroke-width="14"></circle>
+                                <circle cx="50" cy="50" r="40" fill="none" stroke="#6366f1" stroke-width="14" stroke-dasharray="94.2 157" stroke-dashoffset="0"></circle>
+                                <circle cx="50" cy="50" r="40" fill="none" stroke="#f59e0b" stroke-width="14" stroke-dasharray="125.6 125.6" stroke-dashoffset="-94.2"></circle>
+                                <circle cx="50" cy="50" r="40" fill="none" stroke="#ef4444" stroke-width="14" stroke-dasharray="31.4 219.8" stroke-dashoffset="-219.8"></circle>
+                            </svg>
+                            <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                                <h4 id="donutPct" style="font-size: 18px; font-weight: 700; color: #0f172a; margin: 0;">66.1%</h4>
+                                <span style="font-size: 9px; color: #64748b; line-height: 1.1; text-align: center; margin-top: 2px;">Average<br>Utilization</span>
+                            </div>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 12px; font-size: 11px; color: #64748b; margin-left: 10px;">
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <div style="width: 8px; height: 8px; border-radius: 50%; background: #6366f1; flex-shrink: 0;"></div>
+                                <div style="display: flex; gap: 8px;">
+                                    <span style="font-weight: 500;">0% - 50%</span>
+                                    <span style="color: #0f172a; font-weight: 600;">3 (37.5%)</span>
+                                </div>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <div style="width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; flex-shrink: 0;"></div>
+                                <div style="display: flex; gap: 8px;">
+                                    <span style="font-weight: 500;">51% - 75%</span>
+                                    <span style="color: #0f172a; font-weight: 600;">4 (50.0%)</span>
+                                </div>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <div style="width: 8px; height: 8px; border-radius: 50%; background: #ef4444; flex-shrink: 0;"></div>
+                                <div style="display: flex; gap: 8px;">
+                                    <span style="font-weight: 500;">76% - 100%</span>
+                                    <span style="color: #0f172a; font-weight: 600;">1 (12.5%)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card" style="padding: 24px; min-height: 280px; display: flex; flex-direction: column !important; align-items: stretch !important;">
+                    <div class="card-header" style="margin-bottom: 24px;">
+                        <h3 style="font-size: 15px; font-weight: 600; color: #1e293b; margin: 0;">Capacity Overview</h3>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 14px; flex: 1;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-size: 13px; font-weight: 500; color: #0f172a;">Total Capacity</span>
+                            <span id="statTotalCap" style="font-size: 14px; font-weight: 700; color: #0f172a;">125,000</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-size: 13px; font-weight: 500; color: #0f172a;">Used Capacity</span>
+                            <span id="statUsedCap" style="font-size: 14px; font-weight: 700; color: #0f172a;">82,650</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-size: 13px; font-weight: 500; color: #0f172a;">Available Capacity</span>
+                            <span id="statAvailCap" style="font-size: 14px; font-weight: 700; color: #0f172a;">42,350</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-size: 13px; font-weight: 500; color: #0f172a;">Average Utilization</span>
+                            <span id="statAvgUtil" style="font-size: 14px; font-weight: 700; color: #0f172a;">66.1%</span>
+                        </div>
+                        <div style="margin-top: auto; padding-top: 10px;">
+                            <div style="width: 100%; height: 8px; border-radius: 4px; display: flex; overflow: hidden; margin-bottom: 6px;">
+                                <div id="barUsed" style="height: 100%; width: 66.1%; background: #f59e0b;"></div>
+                                <div id="barAvail" style="height: 100%; width: 33.9%; background: #10b981;"></div>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; font-size: 10px; font-weight: 500; color: #94a3b8;">
+                                <span>0</span>
+                                <span>50K</span>
+                                <span>100K</span>
+                                <span>150K</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card" style="padding: 24px; min-height: 280px; display: flex; flex-direction: column !important; align-items: stretch !important;">
+                    <div class="card-header" style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center;">
+                        <h3 style="font-size: 15px; font-weight: 600; color: #1e293b; margin: 0;">Top Utilized Warehouses</h3>
+                        <a href="#" style="font-size: 12px; font-weight: 600; color: #6366f1; text-decoration: none;">View All</a>
+                    </div>
+                    <div id="topUtilizedList" style="display: flex; flex-direction: column; gap: 16px;">
+                        <!-- populated by JS -->
+                    </div>
+                </div>
+                
+                <div class="card" style="padding: 24px; min-height: 280px; display: flex; flex-direction: column !important; align-items: stretch !important;">
+                    <div class="card-header" style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center;">
+                        <h3 style="font-size: 15px; font-weight: 600; color: #1e293b; margin: 0;">Inventory by Warehouse</h3>
+                        <a href="#" style="font-size: 12px; font-weight: 600; color: #6366f1; text-decoration: none;">View All</a>
+                    </div>
+                    <div id="inventoryBars" style="display: flex; flex-direction: column; gap: 16px;">
+                        <!-- populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ADD/EDIT MODAL -->
+    <div class="modal" id="warehouseModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Add Warehouse</h3>
+                <button class="close-btn" id="closeModal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="warehouseForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Warehouse Name</label>
+                            <input type="text" id="wName" placeholder="Enter warehouse name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Code</label>
+                            <input type="text" id="wCode" placeholder="Enter code" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Location</label>
+                            <input type="text" id="wLocation" placeholder="Enter location" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Status</label>
+                            <select id="wStatus" required>
+                                <option value="Active">Active</option>
+                                <option value="Inactive">Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Capacity</label>
+                            <input type="number" id="wCapacity" placeholder="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Used Space</label>
+                            <input type="number" id="wUsed" placeholder="0" required>
+                        </div>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Manager</label>
+                        <input type="text" id="wManager" placeholder="Enter manager name" required>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" id="cancelModal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- VIEW SIDE PANEL -->
+    <div class="side-panel" id="viewPanel">
+        <div class="panel-header">
+            <h3>Warehouse Details</h3>
+            <button class="close-btn" id="closePanel"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="panel-body" id="panelBody">
+            <!-- Content filled by JS -->
+        </div>
+    </div>
+    <div class="panel-overlay" id="panelOverlay"></div>
+
+    <!-- DELETE CONFIRMATION MODAL -->
+    <div class="modal" id="deleteModal">
+        <div class="modal-content delete-content">
+            <div class="delete-icon-wrapper">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <h3>Delete Warehouse</h3>
+            <p>Are you sure you want to delete this warehouse? This action cannot be undone.</p>
+            <div class="modal-footer justify-center">
+                <button class="btn btn-secondary" id="cancelDelete">Cancel</button>
+                <button class="btn btn-danger" id="confirmDelete">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="/js/sidebar-loader.js?v=103"></script>
+    <script src="js/warehouses.js?v=1"></script>
+</body>
+</html>

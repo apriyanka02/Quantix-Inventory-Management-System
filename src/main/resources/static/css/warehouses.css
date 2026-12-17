@@ -1,0 +1,6 @@
+/* warehouses.css */
+/* Styles are primarily handled in the HTML style block or dashboard/products css, but added here for modularity. */
+
+.warehouse-page-specific {
+    /* Any specific css that didn't fit in the HTML */
+}

@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="/js/runtime-config.js?v=1"></script>
+    <script src="/js/api-config.js?v=1"></script>
+    <title>Dashboard - Quantix</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/dashboard.css?v=12">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/css/header.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="dashboard-page">
+    <div id="sidebar-container"></div>
+    <script src="/js/sidebar-loader.js?v=103"></script>
+    <!-- CONTENT SECTION -->
+    <div class="main-wrapper">
+        <!-- TOP NAVBAR -->
+        <!-- STANDARDIZED HEADER -->
+            <header class="top-header">
+                <div class="header-titles">
+                    <h2>Dashboard</h2>
+                    <p>Overview of your inventory and business performance.</p>
+                </div>
+                <div class="header-actions">
+                    <div class="header-search">
+                        <span class="search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+                        <input type="text" id="searchInput" placeholder="Search dashboard...">
+                    </div>
+                    <button class="icon-btn outline" title="Filter" id="headerFilterBtn"><i class="fa-solid fa-filter"></i></button>
+                    <button class="icon-btn outline" title="Download" id="downloadBtn"><i class="fa-solid fa-download"></i></button>
+                    <button class="icon-btn outline" id="themeToggleBtn" title="Toggle Theme">
+                        <i data-lucide="sun" id="themeIcon"></i>
+                    </button>
+                    <div class="notification-wrapper">
+                        <button class="icon-btn outline" id="notifBtn" title="Notifications">
+                            <i data-lucide="bell"></i>
+                            <span class="notif-badge" id="headerNotifBadge" style="display: none;">0</span>
+                        </button>
+                        <div class="dropdown-menu notif-dropdown" id="notifDropdown">
+                            <div class="dropdown-header">
+                                <span>Notifications</span>
+                                <button type="button" class="mark-all-read-link" id="headerMarkAllRead">Mark all as read</button>
+                            </div>
+                            <div class="notif-list-container" id="headerNotifList"></div>
+                            <div class="dropdown-footer">
+                                <a href="notifications.html" class="view-all-notif-link">View All Notifications</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="profile-wrapper">
+                        <button class="profile-btn" id="profileBtn">
+                            <div class="profile-avatar"><i class="fa-solid fa-user"></i></div>
+                            <span>Admin</span>
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </button>
+                        <div class="dropdown-menu profile-dropdown" id="profileDropdown">
+                            <div class="dropdown-item"><i class="fa-regular fa-user"></i> My Profile</div>
+                            <a href="settings.html" class="dropdown-item"><i class="fa-solid fa-gear"></i> Settings</a>
+                            <div class="dropdown-divider"></div>
+                            <a href="login.html" class="dropdown-item text-danger"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+        <main class="dashboard-content">
+            <!-- FIRST ROW -->
+            <div class="row-1">
+                <!-- Card 1 -->
+                <div class="card">
+                    <div class="stat-icon-wrapper purple-bg">
+                        <i data-lucide="box" class="stat-icon purple-text"></i>
+                    </div>
+                    <div class="stat-details">
+                        <h3 class="stat-title">Total Products</h3>
+                        <p class="stat-value">0</p>
+                        <p class="stat-trend trend-up"><i data-lucide="arrow-up"></i> 12.5% <span
+                                class="trend-text">from last month</span></p>
+                    </div>
+                </div>
+                <!-- Card 2 -->
+                <div class="card">
+                    <div class="stat-icon-wrapper green-bg">
+                        <i data-lucide="shopping-cart" class="stat-icon green-text"></i>
+                    </div>
+                    <div class="stat-details">
+                        <h3 class="stat-title">Total Sales</h3>
+                        <p class="stat-value" id="dashTotalSales">&#8377; 0</p>
+                        <p class="stat-trend trend-up"><i data-lucide="arrow-up"></i> 18.6% <span
+                                class="trend-text">from last month</span></p>
+                    </div>
+                </div>
+                <!-- Card 3 -->
+                <div class="card">
+                    <div class="stat-icon-wrapper gold-bg">
+                        <i data-lucide="circle-dollar-sign" class="stat-icon gold-text"></i>
+                    </div>
+                    <div class="stat-details">
+                        <h3 class="stat-title">Total Revenue</h3>
+                        <p class="stat-value" id="dashTotalRevenue">&#8377; 0</p>
+                        <p class="stat-trend trend-up"><i data-lucide="arrow-up"></i> 15.3% <span
+                                class="trend-text">from last month</span></p>
+                    </div>
+                </div>
+                <!-- Card 4 -->
+                <div class="card">
+                    <div class="stat-icon-wrapper red-bg">
+                        <i data-lucide="trending-up" class="stat-icon red-text"></i>
+                    </div>
+                    <div class="stat-details">
+                        <h3 class="stat-title">Total Profit</h3>
+                        <p class="stat-value" id="dashTotalProfit">&#8377; 0</p>
+                        <p class="stat-trend trend-up"><i data-lucide="arrow-up"></i> 20.8% <span
+                                class="trend-text">from last month</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECOND ROW -->
+            <div class="row-2">
+                <!-- Low Stock Alerts -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <h3 class="card-title">Low Stock Alerts</h3>
+                            <span class="badge badge-danger badge-circle">0</span>
+                        </div>
+                        <a href="javascript:void(0)" class="view-all">View All</a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Current Stock</th>
+                                    <th>Threshold</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <div class="product-cell">
+                                            <div class="prod-img"><i data-lucide="mouse"></i></div>
+                                            Wireless Mouse
+                                        </div>
+                                    </td>
+                                    <td class="text-danger font-semibold">3</td>
+                                    <td>10</td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="product-cell">
+                                            <div class="prod-img"><i data-lucide="keyboard"></i></div>
+                                            Keyboard
+                                        </div>
+                                    </td>
+                                    <td class="text-danger font-semibold">5</td>
+                                    <td>15</td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="product-cell">
+                                            <div class="prod-img"><i data-lucide="plug"></i></div>
+                                            USB Cable
+                                        </div>
+                                    </td>
+                                    <td class="text-danger font-semibold">8</td>
+                                    <td>20</td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="product-cell">
+                                            <div class="prod-img"><i data-lucide="briefcase"></i></div>
+                                            Laptop Bag
+                                        </div>
+                                    </td>
+                                    <td class="text-danger font-semibold">2</td>
+                                    <td>5</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Sales Overview -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Sales Overview</h3>
+                        <div class="dropdown-select" onclick="toggleDropdown(this)" style="position: relative;">
+                            <span class="dropdown-selected-text">This Month</span>
+                            <i data-lucide="chevron-down"></i>
+                            <div class="dropdown-options dropdown-menu-box"
+                                style="display: none; position: absolute; top: 100%; right: 0; border-radius: 6px; width: 130px; z-index: 100; text-align: left; margin-top: 5px;">
+                                <div class="dropdown-item" style="padding: 8px 12px; font-size: 13px;"
+                                    onclick="selectOption(this, event)">Today</div>
+                                <div class="dropdown-item" style="padding: 8px 12px; font-size: 13px;"
+                                    onclick="selectOption(this, event)">Yesterday</div>
+                                <div class="dropdown-item" style="padding: 8px 12px; font-size: 13px;"
+                                    onclick="selectOption(this, event)">This Week</div>
+                                <div class="dropdown-item" style="padding: 8px 12px; font-size: 13px;"
+                                    onclick="selectOption(this, event)">This Month</div>
+                                <div class="dropdown-item" style="padding: 8px 12px; font-size: 13px;"
+                                    onclick="selectOption(this, event)">This Year</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="salesOverviewChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Revenue vs Profit -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <h3 class="card-title">Revenue vs Profit</h3>
+                            <div style="display: flex; gap: 12px; margin-left: 12px; font-size: 11px; font-weight: 500; color: var(--text-secondary);">
+                                <div style="display: flex; align-items: center; gap: 6px;"><span style="width: 8px; height: 8px; border-radius: 50%; background: #38bdf8;"></span> Revenue</div>
+                                <div style="display: flex; align-items: center; gap: 6px;"><span style="width: 8px; height: 8px; border-radius: 50%; background: #6f5eff;"></span> Profit</div>
+                            </div>
+                        </div>
+                        <div class="dropdown-select" onclick="toggleDropdown(this)" style="position: relative;">
+                            <span class="dropdown-selected-text">This Month</span>
+                            <i data-lucide="chevron-down"></i>
+                            <div class="dropdown-options dropdown-menu-box"
+                                style="display: none; position: absolute; top: 100%; right: 0; border-radius: 6px; width: 130px; z-index: 100; text-align: left; margin-top: 5px;">
+                                <div class="dropdown-item" style="padding: 8px 12px; font-size: 13px;"
+                                    onclick="selectOption(this, event)">Today</div>
+                                <div class="dropdown-item" style="padding: 8px 12px; font-size: 13px;"
+                                    onclick="selectOption(this, event)">Yesterday</div>
+                                <div class="dropdown-item" style="padding: 8px 12px; font-size: 13px;"
+                                    onclick="selectOption(this, event)">This Week</div>
+                                <div class="dropdown-item" style="padding: 8px 12px; font-size: 13px;"
+                                    onclick="selectOption(this, event)">This Month</div>
+                                <div class="dropdown-item" style="padding: 8px 12px; font-size: 13px;"
+                                    onclick="selectOption(this, event)">This Year</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="revenueProfitChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- THIRD ROW CARDS -->
+            <div class="row-3">
+                <!-- Top Selling Products -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Top Selling Products</h3>
+                        <a href="javascript:void(0)" class="view-all">View All</a>
+                    </div>
+                <div class="donut-wrapper">
+                    <div class="chart-container donut-chart-box">
+                        <canvas id="topSellingChart"></canvas>
+                        <div class="donut-center">
+                            <span class="donut-label">Total</span>
+                            <span class="donut-value">0</span>
+                        </div>
+                    </div>
+                    <div class="donut-legend">
+                        <div class="legend-item"><span class="dot color-blue"></span><span
+                                class="name">Laptop</span><span class="val">126 (24%)</span></div>
+                        <div class="legend-item"><span class="dot color-gold"></span><span class="name">Wireless
+                                Mouse</span><span class="val">96 (18%)</span></div>
+                        <div class="legend-item"><span class="dot color-red"></span><span
+                                class="name">Keyboard</span><span class="val">78 (15%)</span></div>
+                        <div class="legend-item"><span class="dot color-green"></span><span class="name">USB
+                                Cable</span><span class="val">60 (11%)</span></div>
+                        <div class="legend-item"><span class="dot color-lightblue"></span><span
+                                class="name">Others</span><span class="val">172 (32%)</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Sales -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Recent Sales</h3>
+                    <a href="javascript:void(0)" class="view-all">View All</a>
+                </div>
+                <div class="activity-list">
+                    <div class="activity-item">
+                        <div class="activity-left">
+                            <div class="prod-img"><i data-lucide="laptop"></i></div>
+                            <div>
+                                <h4 class="act-title">Laptop</h4>
+                                <p class="act-time">31 May 2025, 10:30 AM</p>
+                            </div>
+                        </div>
+                        <div class="activity-right">
+                            <h4 class="act-amount">&#8377; 50,000</h4>
+                            <span class="pill pill-green">Completed</span>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-left">
+                            <div class="prod-img"><i data-lucide="mouse"></i></div>
+                            <div>
+                                <h4 class="act-title">Wireless Mouse</h4>
+                                <p class="act-time">31 May 2025, 09:15 AM</p>
+                            </div>
+                        </div>
+                        <div class="activity-right">
+                            <h4 class="act-amount">&#8377; 1,200</h4>
+                            <span class="pill pill-green">Completed</span>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-left">
+                            <div class="prod-img"><i data-lucide="keyboard"></i></div>
+                            <div>
+                                <h4 class="act-title">Keyboard</h4>
+                                <p class="act-time">30 May 2025, 06:45 PM</p>
+                            </div>
+                        </div>
+                        <div class="activity-right">
+                            <h4 class="act-amount">&#8377; 2,100</h4>
+                            <span class="pill pill-green">Completed</span>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-left">
+                            <div class="prod-img"><i data-lucide="plug"></i></div>
+                            <div>
+                                <h4 class="act-title">USB Cable</h4>
+                                <p class="act-time">30 May 2025, 04:20 PM</p>
+                            </div>
+                        </div>
+                        <div class="activity-right">
+                            <h4 class="act-amount">&#8377; 300</h4>
+                            <span class="pill pill-green">Completed</span>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-left">
+                            <div class="prod-img"><i data-lucide="briefcase"></i></div>
+                            <div>
+                                <h4 class="act-title">Laptop Bag</h4>
+                                <p class="act-time">30 May 2025, 02:10 PM</p>
+                            </div>
+                        </div>
+                        <div class="activity-right">
+                            <h4 class="act-amount">&#8377; 1,500</h4>
+                            <span class="pill pill-green">Completed</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Demand Forecast -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">AI Demand Forecast</h3>
+                    <a href="javascript:void(0)" class="view-all">View All</a>
+                </div>
+                <div class="ai-banner">
+                    <div class="ai-icon-box"><i data-lucide="brain"></i></div>
+                    <p class="ai-text">Based on historical sales, demand for some products is expected to increase in
+                        next month.</p>
+                </div>
+                <div class="table-responsive" style="flex:1;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Current Stock</th>
+                                <th>Forecast (Next Month)</th>
+                                <th>Recommended</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="font-medium">Laptop</td>
+                                <td>45</td>
+                                <td>68</td>
+                                <td><button class="btn-order">Order 23</button></td>
+                            </tr>
+                            <tr>
+                                <td class="font-medium">Wireless Mouse</td>
+                                <td>3</td>
+                                <td>25</td>
+                                <td><button class="btn-order">Order 22</button></td>
+                            </tr>
+                            <tr>
+                                <td class="font-medium">Keyboard</td>
+                                <td>15</td>
+                                <td>30</td>
+                                <td><button class="btn-order">Order 15</button></td>
+                            </tr>
+                            <tr>
+                                <td class="font-medium">USB Cable</td>
+                                <td>8</td>
+                                <td>40</td>
+                                <td><button class="btn-order">Order 32</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+    </div>
+
+    <div class="footer">
+        &copy; 2026 Quantix Inventory Management System. All rights reserved.
+    </div>
+    </main>
+    </div>
+
+    <script src="/js/dashboard.js?v=17"></script>
+
+    </body>
+
+</html>

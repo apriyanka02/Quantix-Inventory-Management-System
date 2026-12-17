@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="/js/runtime-config.js?v=1"></script>
+    <script src="/js/api-config.js?v=1"></script>
+    <title>Stock - Quantix Inventory</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/products.css?v=1003">
+    <link rel="stylesheet" href="css/dashboard.css?v=1003">
+    <link rel="stylesheet" href="css/stock.css?v=1003">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/css/header.css">
+</head>
+
+<body>
+    <div class="dashboard-layout">
+
+        <!-- SIDEBAR -->
+        <div id="sidebar-container"></div>
+        <script src="/js/sidebar-loader.js?v=103"></script>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <style>
+                /* Prevent 5-column grid from breaking on 100% zoom and proportionately scale content */
+                @media (max-width: 1400px) {
+                    .main-content .grid-5 {
+                        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+                        gap: 10px !important;
+                    }
+                }
+
+                @media (max-width: 1024px) {
+                    .main-content .grid-5 {
+                        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+                        gap: 6px !important;
+                    }
+                }
+
+                /* Removed forced small layout for summary cards */
+
+                /* FIX OVERLAP: Ensure table and grid cards adjust their height based on content */
+                .table-container {
+                    height: auto !important;
+                    min-height: auto !important;
+                    overflow: visible !important;
+                }
+
+                .stock-grid-3 .card {
+                    height: auto !important;
+                    min-height: auto !important;
+                    overflow: visible !important;
+                }
+
+                /* Removed small font overrides for summary cards */
+            </style>
+            <!-- STANDARDIZED HEADER -->
+            <header class="top-header">
+                <div class="header-titles">
+                    <h2>Stock</h2>
+                    <p>Track available stock across your warehouses.</p>
+                </div>
+                <div class="header-actions">
+                    <div class="header-search">
+                        <span class="search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+                        <input type="text" id="mainSearch" placeholder="Search stock...">
+                    </div>
+                    <button class="icon-btn outline" title="Filter" id="headerFilterBtn"><i
+                            class="fa-solid fa-filter"></i></button>
+                    <button class="icon-btn outline" title="Download" id="downloadBtn"><i
+                            class="fa-solid fa-download"></i></button>
+                    <button class="primary-btn" id="addStockBtn"><i class="fa-solid fa-pen"></i> Adjust Stock</button>
+                    <button class="icon-btn outline" id="themeToggleBtn" title="Toggle Theme">
+                        <i data-lucide="sun" id="themeIcon"></i>
+                    </button>
+                    <div class="notification-wrapper">
+                        <button class="icon-btn outline" id="notifBtn" title="Notifications">
+                            <i data-lucide="bell"></i>
+                            <span class="notif-badge" id="headerNotifBadge" style="display: none;">0</span>
+                        </button>
+                        <div class="dropdown-menu notif-dropdown" id="notifDropdown">
+                            <div class="dropdown-header">
+                                <span>Notifications</span>
+                                <button type="button" class="mark-all-read-link" id="headerMarkAllRead">Mark all as
+                                    read</button>
+                            </div>
+                            <div class="notif-list-container" id="headerNotifList"></div>
+                            <div class="dropdown-footer">
+                                <a href="notifications.html" class="view-all-notif-link">View All Notifications</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="profile-wrapper">
+                        <button class="profile-btn" id="profileBtn">
+                            <div class="profile-avatar"><i class="fa-solid fa-user"></i></div>
+                            <span>Admin</span>
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </button>
+                        <div class="dropdown-menu profile-dropdown" id="profileDropdown">
+                            <div class="dropdown-item"><i class="fa-regular fa-user"></i> My Profile</div>
+                            <a href="settings.html" class="dropdown-item"><i class="fa-solid fa-gear"></i> Settings</a>
+                            <div class="dropdown-divider"></div>
+                            <a href="login.html" class="dropdown-item text-danger"><i
+                                    class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- ROW 1: SUMMARY CARDS (4) -->
+            <style>
+                .summary-cards .card {
+                    display: flex !important;
+                    flex-direction: row !important;
+                    align-items: center !important;
+                    padding: 20px 16px !important;
+                    gap: 12px !important;
+                    min-width: 0;
+                    overflow: hidden;
+                }
+
+                .summary-cards .card-icon {
+                    width: 48px !important;
+                    height: 48px !important;
+                    font-size: 20px !important;
+                    min-width: 48px;
+                    border-radius: 12px;
+                }
+
+                .summary-cards .card-details {
+                    flex: 1;
+                    min-width: 0;
+                }
+
+                .summary-cards .card-title {
+                    font-size: 13px !important;
+                    font-weight: 500;
+                    color: #64748b;
+                    display: block;
+                    white-space: normal !important;
+                    line-height: 1.2 !important;
+                    margin-bottom: 4px;
+                }
+
+                .summary-cards .card-value {
+                    font-size: 22px !important;
+                    font-weight: 700;
+                    color: #0f172a;
+                    margin: 4px 0 !important;
+                }
+
+                .summary-cards .card-trend {
+                    font-size: 11px !important;
+                    font-weight: 600;
+                    white-space: normal !important;
+                    line-height: 1.2 !important;
+                    display: block;
+                }
+            </style>
+            <div class="summary-cards"
+                style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 24px;">
+                <div class="card">
+                    <div class="card-icon"
+                        style="background:#f3e8ff; color:#a855f7; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                        <i class="fa-solid fa-box"></i>
+                    </div>
+                    <div class="card-details">
+                        <span class="card-title">Total Stock Units</span>
+                        <h3 class="card-value">0</h3>
+                        <div class="card-trend" style="color:#10b981;"><i class="fa-solid fa-arrow-up"></i> 12.4% <span
+                                style="color:#64748b; font-weight:400;">from last month</span></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon"
+                        style="background:#d1fae5; color:#10b981; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                    </div>
+                    <div class="card-details">
+                        <span class="card-title">Available Quantity</span>
+                        <h3 class="card-value">0</h3>
+                        <div class="card-trend" style="color:#10b981;"><i class="fa-solid fa-arrow-up"></i> 10.2% <span
+                                style="color:#64748b; font-weight:400;">from last month</span></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon"
+                        style="background:#fef3c7; color:#f59e0b; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                        <i class="fa-solid fa-bookmark"></i>
+                    </div>
+                    <div class="card-details">
+                        <span class="card-title">Reserved Quantity</span>
+                        <h3 class="card-value">0</h3>
+                        <div class="card-trend" style="color:#10b981;"><i class="fa-solid fa-arrow-up"></i> 8.5% <span
+                                style="color:#64748b; font-weight:400;">from last month</span></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon"
+                        style="background:#fee2e2; color:#ef4444; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <div class="card-details">
+                        <span class="card-title">Damaged Quantity</span>
+                        <h3 class="card-value">0</h3>
+                        <div class="card-trend" style="color:#ef4444;"><i class="fa-solid fa-arrow-down"></i> 4.3% <span
+                                style="color:#64748b; font-weight:400;">from last month</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ROW 2: LIVE STOCK TABLE -->
+            <div class="card table-container" style="margin-top:24px;">
+                <div class="table-header"
+                    style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #f1f5f9; padding-bottom:16px; margin-bottom:16px; flex-wrap:wrap; gap:16px;">
+                    <h3 style="font-size:16px; font-weight:600; color:#0f172a; margin:0;">Live Stock</h3>
+                    <div class="table-filters" style="display:flex; gap:12px; flex-wrap:wrap;">
+                        <div class="table-search-box" style="margin:0; width:200px;">
+                            <span class="search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+                            <input type="text" id="tableSearch" placeholder="Search product...">
+                        </div>
+                        <div class="table-actions" style="display:flex; gap:12px;">
+                            <select class="custom-select" id="catFilter" style="width:180px;">
+                                <option value="">All Categories</option>
+                                <option value="Electronics">Electronics</option>
+                                <option value="Furniture">Furniture</option>
+                                <option value="Accessories">Accessories</option>
+                                <option value="Audio">Audio</option>
+                            </select>
+                            <select class="custom-select" id="statFilter" style="width:150px;">
+                                <option value="">All Status</option>
+                                <option value="Active">Active</option>
+                                <option value="Inactive">Inactive</option>
+                                <option value="In Stock">In Stock</option>
+                                <option value="Low Stock">Low Stock</option>
+                                <option value="Out of Stock">Out of Stock</option>
+                            </select>
+                            <select class="custom-select" id="sortFilter" style="width:210px;">
+                                <option value="">Sort by: Name A-Z</option>
+                                <option value="name-desc">Name Z-A</option>
+                                <option value="qty-asc">Quantity (Low to High)</option>
+                                <option value="qty-desc">Quantity (High to Low)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-wrapper">
+                    <table style="width:100%; text-align:left; border-collapse:collapse;">
+                        <thead>
+                            <tr style="border-bottom:1px solid #e2e8f0;">
+                                <th
+                                    style="padding:12px 10px; color:#64748b; font-size:13px; font-weight:600; white-space:nowrap;">
+                                    Product</th>
+                                <th
+                                    style="padding:12px 10px; color:#64748b; font-size:13px; font-weight:600; white-space:nowrap;">
+                                    SKU</th>
+                                <th
+                                    style="padding:12px 10px; color:#64748b; font-size:13px; font-weight:600; text-align:center; white-space:nowrap;">
+                                    Category</th>
+                                <th
+                                    style="padding:12px 10px; color:#64748b; font-size:13px; font-weight:600; text-align:center; white-space:nowrap;">
+                                    Available</th>
+                                <th
+                                    style="padding:12px 10px; color:#64748b; font-size:13px; font-weight:600; text-align:center; white-space:nowrap;">
+                                    Reserved</th>
+                                <th
+                                    style="padding:12px 10px; color:#64748b; font-size:13px; font-weight:600; text-align:center; white-space:nowrap;">
+                                    Damaged</th>
+                                <th
+                                    style="padding:12px 10px; color:#64748b; font-size:13px; font-weight:600; text-align:center; white-space:nowrap;">
+                                    Reorder Level</th>
+                                <th
+                                    style="padding:12px 10px; color:#64748b; font-size:13px; font-weight:600; text-align:center; white-space:nowrap;">
+                                    Last Updated</th>
+                                <th
+                                    style="padding:12px 10px; color:#64748b; font-size:13px; font-weight:600; text-align:center; white-space:nowrap;">
+                                    Status</th>
+                                <th
+                                    style="padding:12px 10px; color:#64748b; font-size:13px; font-weight:600; text-align:center; white-space:nowrap;">
+                                    Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <!-- JS Rendered -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="table-pagination"
+                    style="margin-top:20px; display:flex; justify-content:space-between; align-items:center; width:100%;">
+                    <div class="pagination-info" style="font-size:13px; color:#64748b;">Showing <span
+                            id="startIdx">0</span> to <span id="endIdx">0</span> of <span id="totalProducts">0</span>
+                        items</div>
+                    <div class="pagination-controls" id="paginationControls" style="display:flex; gap:8px;">
+                        <!-- JS Rendered -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- BOTTOM CARDS GRID (2 Rows of 3) -->
+            <div class="stock-grid-3" style="display: grid; gap: 24px; margin-top: 16px;">
+                <!-- Fast Moving -->
+                <div class="card" style="height: auto !important; overflow: visible !important; padding: 16px;">
+                    <div class="card-header"
+                        style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; width:100%;">
+                        <h3 style="font-size:14px; font-weight:600; color:#0f172a; margin:0;">Fast Moving Stock</h3>
+                        <a href="#" style="color:#6366f1; font-size:12px; text-decoration:none; font-weight:600;">View
+                            All</a>
+                    </div>
+                    <div class="fast-moving-list" id="fastMovingList"></div>
+                </div>
+
+                <!-- Slow Moving -->
+                <div class="card" style="height: auto !important; overflow: visible !important; padding: 20px;">
+                    <div class="card-header"
+                        style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                        <h3 style="font-size:14px; font-weight:600; color:#0f172a; margin:0;">Slow Moving Stock</h3>
+                        <a href="#" style="color:#6366f1; font-size:12px; text-decoration:none; font-weight:600;">View
+                            All</a>
+                    </div>
+                    <div class="slow-moving-list" id="slowMovingList"
+                        style="display:flex; flex-direction:column; gap:12px;"></div>
+                </div>
+
+                <!-- Products Near Reorder Level -->
+                <div class="card" style="height: auto !important; overflow: visible !important; padding: 20px;">
+                    <div class="card-header"
+                        style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                        <h3 style="font-size:14px; font-weight:600; color:#0f172a; margin:0;">Products Near Reorder
+                            Level</h3>
+                        <a href="#" style="color:#6366f1; font-size:12px; text-decoration:none; font-weight:600;">View
+                            All</a>
+                    </div>
+                    <div style="width:100%; font-size:11px;">
+                        <div
+                            style="display:flex; justify-content:space-between; padding-bottom:8px; color:#0f172a; font-weight:700; margin-bottom:8px; border-bottom:1px solid #f1f5f9;">
+                            <div style="flex:2;">Product</div>
+                            <div style="flex:1; text-align:center;">Current Stock</div>
+                            <div style="flex:1; text-align:center;">Reorder Level</div>
+                            <div style="flex:1; text-align:right;">Need to Order</div>
+                        </div>
+                        <div id="reorderList" style="display:flex; flex-direction:column; gap:12px;"></div>
+                    </div>
+                </div>
+
+                <!-- Stock Age Summary -->
+                <div class="card" style="height: auto !important; overflow: visible !important; padding: 20px;">
+                    <div class="card-header"
+                        style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                        <h3 style="font-size:14px; font-weight:600; color:#0f172a; margin:0;">Stock Age Summary</h3>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:20px;">
+                        <div style="position:relative; width:120px; height:120px; flex-shrink:0;">
+                            <canvas id="stockAgeChart"></canvas>
+                            <div
+                                style="position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); text-align:center;">
+                                <div style="font-size:18px; font-weight:700; color:#0f172a;">1,258</div>
+                                <div style="font-size:10px; color:#64748b;">Total Units</div>
+                            </div>
+                        </div>
+                        <div style="flex:1; display:flex; flex-direction:column; gap:10px;">
+                            <div
+                                style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
+                                <div style="display:flex; align-items:center; gap:6px;">
+                                    <div style="width:8px; height:8px; border-radius:50%; background:#10b981;"></div>
+                                    <span style="font-weight:500; color:#0f172a;">0 - 30 Days</span>
+                                </div>
+                                <div style="font-weight:600; color:#0f172a;">35% <span
+                                        style="color:#64748b; font-weight:400;">(440)</span></div>
+                            </div>
+                            <div
+                                style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
+                                <div style="display:flex; align-items:center; gap:6px;">
+                                    <div style="width:8px; height:8px; border-radius:50%; background:#f59e0b;"></div>
+                                    <span style="font-weight:500; color:#0f172a;">31 - 60 Days</span>
+                                </div>
+                                <div style="font-weight:600; color:#0f172a;">25% <span
+                                        style="color:#64748b; font-weight:400;">(314)</span></div>
+                            </div>
+                            <div
+                                style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
+                                <div style="display:flex; align-items:center; gap:6px;">
+                                    <div style="width:8px; height:8px; border-radius:50%; background:#3b82f6;"></div>
+                                    <span style="font-weight:500; color:#0f172a;">61 - 90 Days</span>
+                                </div>
+                                <div style="font-weight:600; color:#0f172a;">20% <span
+                                        style="color:#64748b; font-weight:400;">(251)</span></div>
+                            </div>
+                            <div
+                                style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
+                                <div style="display:flex; align-items:center; gap:6px;">
+                                    <div style="width:8px; height:8px; border-radius:50%; background:#ef4444;"></div>
+                                    <span style="font-weight:500; color:#0f172a;">90+ Days</span>
+                                </div>
+                                <div style="font-weight:600; color:#0f172a;">20% <span
+                                        style="color:#64748b; font-weight:400;">(223)</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Shelf Occupancy -->
+                <div class="card" style="height: auto !important; overflow: visible !important; padding: 20px;">
+                    <div class="card-header"
+                        style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; width:100%;">
+                        <h3 style="font-size:14px; font-weight:600; color:#0f172a; margin:0;">Shelf Occupancy</h3>
+                        <a href="#" style="color:#6366f1; font-size:12px; text-decoration:none; font-weight:600;">View
+                            All</a>
+                    </div>
+                    <div class="shelf-list" id="shelfList" style="display:flex; flex-direction:column; gap:12px;"></div>
+                </div>
+
+                <!-- Stock Accuracy -->
+                <div class="card" style="height: auto !important; overflow: visible !important; padding: 20px;">
+                    <div class="card-header"
+                        style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; width:100%;">
+                        <h3 style="font-size:14px; font-weight:600; color:#0f172a; margin:0;">Stock Accuracy</h3>
+                        <select id="stockAccuracyFilter"
+                            style="font-size:12px; border:1px solid #e2e8f0; border-radius:6px; padding:4px 8px; outline:none; color:#475569; cursor:pointer;">
+                            <option value="today">Today</option>
+                            <option value="week">This Week</option>
+                            <option value="month" selected>This Month</option>
+                            <option value="last_month">Last Month</option>
+                            <option value="year">This Year</option>
+                        </select>
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:16px; width:100%;">
+                        <div
+                            style="display:flex; justify-content:space-between; align-items:center; font-size:13px; border-bottom:1px solid #f1f5f9; padding-bottom:8px;">
+                            <div style="font-weight:500; color:#0f172a;">Expected Quantity</div>
+                            <div id="saExpected" style="font-weight:600; color:#0f172a;">0</div>
+                        </div>
+                        <div
+                            style="display:flex; justify-content:space-between; align-items:center; font-size:13px; border-bottom:1px solid #f1f5f9; padding-bottom:8px;">
+                            <div style="font-weight:500; color:#0f172a;">Actual Quantity</div>
+                            <div id="saActual" style="font-weight:600; color:#0f172a;">0</div>
+                        </div>
+                        <div
+                            style="display:flex; justify-content:space-between; align-items:center; font-size:13px; border-bottom:1px solid #f1f5f9; padding-bottom:8px;">
+                            <div style="font-weight:500; color:#0f172a;">Difference</div>
+                            <div id="saDiff" style="font-weight:600; color:#64748b;">0</div>
+                        </div>
+                        <div
+                            style="display:flex; justify-content:space-between; align-items:center; font-size:13px; padding-bottom:8px;">
+                            <div style="font-weight:500; color:#0f172a;">Accuracy</div>
+                            <div id="saAccText" style="font-weight:600; color:#10b981;">0%</div>
+                        </div>
+                        <div
+                            style="height:6px; background:#e2e8f0; border-radius:3px; overflow:hidden; margin-top:-8px;">
+                            <div id="saAccBar"
+                                style="width:0%; height:100%; background:#10b981; border-radius:3px; transition:width 0.4s ease, background 0.4s ease;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ADJUST STOCK MODAL -->
+    <div class="modal" id="productModal" style="z-index: 1050;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Adjust Stock</h3>
+                <button class="close-btn" id="closeModal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="productForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Product</label>
+                            <input type="text" id="pName" placeholder="Select product" required>
+                        </div>
+                        <div class="form-group">
+                            <label>SKU</label>
+                            <input type="text" id="pSku" placeholder="Enter SKU" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Adjust Quantity</label>
+                            <input type="number" id="pQty" placeholder="+10 or -5" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Reason</label>
+                            <select id="pReason" required>
+                                <option value="New Stock">New Stock</option>
+                                <option value="Damage">Damage</option>
+                                <option value="Correction">Correction</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer justify-end"
+                        style="margin-top:20px; display:flex; justify-content:flex-end; gap:12px;">
+                        <button type="button" class="btn btn-secondary outline" id="cancelModal"
+                            style="padding:10px 20px; border-radius:8px; border:1px solid #e2e8f0; background:white; cursor:pointer;">Cancel</button>
+                        <button type="submit" class="btn btn-primary"
+                            style="padding:10px 20px; border-radius:8px; background:#6366f1; color:white; border:none; cursor:pointer;">Confirm
+                            Adjustment</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- EDIT STOCK MODAL -->
+    <div class="modal" id="editStockModal" style="z-index: 1050;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit Stock Item</h3>
+                <button class="close-btn" id="closeEditStockModal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="editStockForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Product</label>
+                            <input type="text" id="eName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>SKU</label>
+                            <input type="text" id="eSku" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Category</label>
+                            <input type="text" id="eCategory" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Warehouse</label>
+                            <select id="eWarehouse">
+                                <option value="Main Warehouse">Main Warehouse</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Available</label>
+                            <input type="number" id="eAvailable" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Reserved</label>
+                            <input type="number" id="eReserved" min="0" value="0">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Damaged</label>
+                            <input type="number" id="eDamaged" min="0" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Reorder Level</label>
+                            <input type="number" id="eReorder" min="0" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Status</label>
+                            <select id="eStatus">
+                                <option value="Active">Active</option>
+                                <option value="Inactive">Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer justify-end"
+                        style="margin-top:20px; display:flex; justify-content:flex-end; gap:12px;">
+                        <button type="button" class="btn btn-secondary outline" id="cancelEditStockModal"
+                            style="padding:10px 20px; border-radius:8px; border:1px solid #e2e8f0; background:white; cursor:pointer;">Cancel</button>
+                        <button type="submit" class="btn btn-primary"
+                            style="padding:10px 20px; border-radius:8px; background:#6366f1; color:white; border:none; cursor:pointer;">Save
+                            Stock</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- VIEW STOCK DETAILS PANEL -->
+    <div class="side-panel" id="viewPanel" style="z-index: 1051;">
+        <div class="panel-header">
+            <h3>Stock Details</h3>
+            <button class="close-btn" id="closePanel" style="background:transparent; border:none; cursor:pointer;"><i
+                    class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="panel-body" id="stockPanelBody"></div>
+    </div>
+
+    <div class="panel-overlay" id="panelOverlay"></div>
+    <script src="js/stock.js?v=1016"></script>
+</body>
+
+</html>

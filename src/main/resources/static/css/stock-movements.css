@@ -1,0 +1,202 @@
+/* Stock Movements Specific Styles */
+
+/* Badges for Movement Types */
+.badge-move {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.badge-in {
+    background: #dcfce7;
+    color: #10b981;
+}
+
+.badge-out {
+    background: #fee2e2;
+    color: #ef4444;
+}
+
+.badge-transfer {
+    background: #e0e7ff;
+    color: #6366f1;
+}
+
+.badge-adjust {
+    background: #ffedd5;
+    color: #f59e0b;
+}
+
+/* Icon styles inside badges */
+.badge-move i {
+    font-size: 10px;
+}
+
+/* Top Products Progress Bars */
+.top-product-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.top-product-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: #f1f5f9;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+.top-product-details {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.top-product-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: #0f172a;
+    width: 120px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-shrink: 0;
+}
+
+.top-product-bar-bg {
+    flex: 1;
+    height: 6px;
+    background: #e2e8f0;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.top-product-bar-fill {
+    height: 100%;
+    background: #10b981;
+    border-radius: 3px;
+    transition: width 0.4s ease;
+}
+
+.top-product-count {
+    font-size: 13px;
+    font-weight: 600;
+    color: #0f172a;
+    width: 35px;
+    text-align: right;
+    flex-shrink: 0;
+}
+
+/* Top Movement Reasons List */
+.reason-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.reason-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.reason-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+.reason-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: #0f172a;
+}
+
+.reason-value {
+    font-size: 13px;
+    font-weight: 600;
+    color: #0f172a;
+    text-align: right;
+}
+
+.reason-percent {
+    font-size: 12px;
+    font-weight: 500;
+    color: #64748b;
+    margin-left: 4px;
+}
+
+/* Responsive Overrides */
+@media (max-width: 1200px) {
+    .stock-grid-4 {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .stock-grid-4 {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+/* Overrides for Summary Cards */
+.summary-cards .card {
+    flex-direction: row !important;
+    align-items: center !important;
+    padding: 24px !important;
+    height: auto !important;
+    gap: 20px !important;
+}
+
+.summary-cards .card-icon {
+    width: 56px;
+    height: 56px;
+    font-size: 24px;
+    border-radius: 14px;
+    flex-shrink: 0;
+}
+
+.summary-cards .card-details {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.summary-cards .card-title {
+    font-size: 14px;
+    color: #64748b;
+    font-weight: 500;
+    margin-bottom: 4px;
+    white-space: nowrap;
+}
+
+.summary-cards .card-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.2;
+    margin-bottom: 6px;
+}
+
+.summary-cards .card-trend {
+    font-size: 12px;
+    font-weight: 600;
+}
+

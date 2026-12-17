@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="/js/runtime-config.js?v=1"></script>
+    <script src="/js/api-config.js?v=1"></script>
+    <title>Stock Transfers - Quantix</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/products.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/stock.css">
+    <link rel="stylesheet" href="css/purchase-orders.css">
+    <style>
+        /* Force CSS overrides due to caching */
+        html, body { overflow-y: auto !important; height: auto !important; overflow-x: hidden !important; }
+        .dashboard-layout { height: auto !important; min-height: 100vh !important; overflow: visible !important; }
+        .main-wrapper {
+            margin-left: 260px !important; width: calc(100vw - 260px) !important; max-width: calc(100vw - 260px) !important;
+            display: block !important; box-sizing: border-box !important; overflow-x: hidden !important; overflow-y: visible !important; height: auto !important;
+        }
+        .dashboard-content {
+            display: block !important; margin-left: 0 !important; width: 100% !important; padding: 24px !important;
+            box-sizing: border-box !important; overflow-y: visible !important; height: auto !important;
+        }
+        
+        
+        
+        .page-title { white-space: nowrap !important; font-size: 28px !important; line-height: 1.2 !important; font-weight: 700; color: #0F172A; }
+        .page-subtitle { white-space: nowrap !important; font-size: 13px !important; margin-top: 2px !important; color: #64748B; }
+        .summary-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px !important; margin-bottom: 24px; }
+        .summary-cards .card {
+            background: #fff; border-radius: 12px; border: 1px solid #f1f5f9; padding: 20px !important;
+            display: flex !important; flex-direction: row !important; align-items: center !important; gap: 16px !important;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02); height: auto !important; min-width: 0;
+        }
+        .summary-cards .card-icon {
+            width: 48px !important; height: 48px !important; border-radius: 12px !important; display: flex !important;
+            align-items: center !important; justify-content: center !important; font-size: 22px !important; flex-shrink: 0 !important;
+        }
+        .summary-cards .card-details { display: flex !important; flex-direction: column !important; justify-content: center !important; text-align: left !important; min-width: 0; overflow: hidden; }
+        .summary-cards .card-title { font-size: 13px !important; color: #475569 !important; font-weight: 600 !important; margin-bottom: 2px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .summary-cards .card-value { font-size: 22px !important; font-weight: 700 !important; color: #0f172a !important; line-height: 1.2 !important; margin-bottom: 2px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .summary-cards .card-trend { font-size: 12px !important; font-weight: 500 !important; margin: 0 !important; color: #64748B !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        
+        .icon-purple-bg { background: #f5f3ff !important; color: #7c3aed !important; }
+        .icon-orange-bg { background: #fff7ed !important; color: #ea580c !important; }
+        .icon-green-bg { background: #f0fdf4 !important; color: #16a34a !important; }
+        .icon-blue-bg { background: #eff6ff !important; color: #2563eb !important; }
+
+        .po-filters { display: flex; align-items: flex-end; gap: 8px; background: #fff; padding: 16px; border-radius: 12px; border: 1px solid #f1f5f9; margin-bottom: 24px; flex-wrap: nowrap; overflow: hidden; }
+        .po-filters .search-box-container { flex: 2; min-width: 0; }
+        .po-filters .filter-group { flex: 1; min-width: 0; }
+        .po-filters .filter-group:has(input[type="date"]) { flex: 2; }
+        .po-filters .search-box-container { flex: 1; min-width: 180px; }
+        .po-filters .filter-group { display: flex; flex-direction: column; gap: 4px; }
+        .po-filters .filter-label { font-size: 11px; font-weight: 500; color: #64748b; }
+        .po-filters select, .po-filters input[type="date"] { height: 40px; padding: 0 10px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 12px; color: #475569; outline: none; background: #fff; cursor: pointer; width: 100% !important; min-width: 0; box-sizing: border-box; }
+        .po-filters select:focus, .po-filters input[type="date"]:focus { border-color: #6366f1; }
+
+        .btn-clear { height: 40px; padding: 0 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; color: #6366f1; font-weight: 600; font-size: 13px; display: flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; margin-top: 18px; }
+        .btn-clear:hover { background: #f1f5f9; }
+
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 16px; color: #0f172a; font-size: 13px; font-weight: 600; border-bottom: 1px solid #f1f5f9; }
+        td { padding: 16px; font-size: 13px; border-bottom: 1px solid #f1f5f9; }
+        .trf-id { color: #6366f1; font-weight: 500; }
+        .text-dark { color: #475569; }
+        .text-strong { color: #475569; font-weight: 500; }
+        
+        .status-pill { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
+        .status-completed { background: #f0fdf4; color: #16a34a; }
+        .status-intransit { background: #eff6ff; color: #2563eb; }
+        .status-pending { background: #fff7ed; color: #ea580c; }
+        .status-cancelled { background: #fef2f2; color: #ef4444; }
+        
+        .btn-view { width: 32px; height: 32px; border-radius: 6px; border: 1px solid #e2e8f0; background: #fff; color: #6366f1; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .btn-view:hover { background: #f8fafc; }
+        .btn-more { width: 32px; height: 32px; border-radius: 6px; border: 1px solid #e2e8f0; background: #fff; color: #64748b; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .btn-more:hover { background: #f8fafc; }
+
+        .top-navbar { display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; background: #fff; border-bottom: 1px solid #f1f5f9; position: sticky; top: 0; z-index: 10; }
+        .header-actions { display: flex; align-items: center; gap: 16px; }
+        
+        /* Sidebar active styling */
+        .sidebar .nav-item-group.active .submenu { background-color: transparent !important; padding-top: 4px !important; }
+        .sidebar .submenu-item { color: #A9B3D1 !important; }
+        .sidebar .submenu-item:hover { color: #ffffff !important; background-color: rgba(255, 255, 255, 0.04) !important; }
+        .sidebar .submenu-item.active { color: #ffffff !important; background-color: rgba(255, 255, 255, 0.08) !important; }
+        .sidebar .submenu-divider { display: none !important; }
+    </style>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <link rel="stylesheet" href="/css/header.css">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <div id="sidebar-container"></div>
+        <script src="/js/sidebar-loader.js?v=103"></script>
+
+        <main class="main-content">
+            <!-- STANDARDIZED HEADER -->
+            <header class="top-header">
+                <div class="header-titles">
+                    <h2>Stock Transfers</h2>
+                    <p>Manage stock transfers between warehouses.</p>
+                </div>
+                <div class="header-actions">
+                    <div class="header-search">
+                        <span class="search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+                        <input type="text" id="mainSearch" placeholder="Search stock transfers...">
+                    </div>
+                    <button class="icon-btn outline" title="Filter" id="headerFilterBtn"><i class="fa-solid fa-filter"></i></button>
+                    <button class="icon-btn outline" title="Download" id="downloadBtn"><i class="fa-solid fa-download"></i></button>
+                    <button class="primary-btn" id="newTransferBtn"><i class="fa-solid fa-plus"></i> New Transfer</button>
+                    <button class="icon-btn outline" id="themeToggleBtn" title="Toggle Theme">
+                        <i data-lucide="sun" id="themeIcon"></i>
+                    </button>
+                    <div class="notification-wrapper">
+                        <button class="icon-btn outline" id="notifBtn" title="Notifications">
+                            <i data-lucide="bell"></i>
+                            <span class="notif-badge" id="headerNotifBadge" style="display: none;">0</span>
+                        </button>
+                        <div class="dropdown-menu notif-dropdown" id="notifDropdown">
+                            <div class="dropdown-header">
+                                <span>Notifications</span>
+                                <button type="button" class="mark-all-read-link" id="headerMarkAllRead">Mark all as read</button>
+                            </div>
+                            <div class="notif-list-container" id="headerNotifList"></div>
+                            <div class="dropdown-footer">
+                                <a href="notifications.html" class="view-all-notif-link">View All Notifications</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="profile-wrapper">
+                        <button class="profile-btn" id="profileBtn">
+                            <div class="profile-avatar"><i class="fa-solid fa-user"></i></div>
+                            <span>Admin</span>
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </button>
+                        <div class="dropdown-menu profile-dropdown" id="profileDropdown">
+                            <div class="dropdown-item"><i class="fa-regular fa-user"></i> My Profile</div>
+                            <a href="settings.html" class="dropdown-item"><i class="fa-solid fa-gear"></i> Settings</a>
+                            <div class="dropdown-divider"></div>
+                            <a href="login.html" class="dropdown-item text-danger"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="summary-cards">
+                <div class="card">
+                    <div class="card-icon icon-purple-bg"><i data-lucide="repeat" style="height:28px;"></i></div>
+                    <div class="card-details">
+                        <div class="card-title">Total Transfers</div>
+                        <div class="card-value">12</div>
+                        <div class="card-trend">All time transfers</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon icon-orange-bg"><i data-lucide="clock" style="height:28px;"></i></div>
+                    <div class="card-details">
+                        <div class="card-title">Pending Transfers</div>
+                        <div class="card-value">4</div>
+                        <div class="card-trend" style="color:#ea580c !important;">Awaiting approval / in transit</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon icon-green-bg"><i data-lucide="check-circle" style="height:28px;"></i></div>
+                    <div class="card-details">
+                        <div class="card-title">Completed Transfers</div>
+                        <div class="card-value">7</div>
+                        <div class="card-trend" style="color:#16a34a !important;">Successfully completed</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon icon-blue-bg"><i data-lucide="package" style="height:28px;"></i></div>
+                    <div class="card-details">
+                        <div class="card-title">Total Quantity Transferred</div>
+                        <div class="card-value">1,245</div>
+                        <div class="card-trend">Total items moved</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="po-filters">
+                <div class="search-box-container" style="position: relative; display: flex; align-items: center;">
+                    <i data-lucide="search" style="position: absolute; left: 14px; width: 16px; height: 16px; color: #94a3b8;"></i>
+                    <input type="text" placeholder="Search transfer ID or item..." style="width: 100%; height: 40px; padding-left: 40px; padding-right: 16px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 13px; outline: none;">
+                </div>
+                
+                <div class="filter-group">
+                    <label class="filter-label">Status</label>
+                    <select >
+                        <option>All Status</option>
+                        <option>Completed</option>
+                        <option>In Transit</option>
+                        <option>Pending</option>
+                        <option>Cancelled</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label class="filter-label">From Warehouse</label>
+                    <select >
+                        <option>All Warehouses</option>
+                        <option>Main Warehouse</option>
+                        <option>Branch Warehouse</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label class="filter-label">To Warehouse</label>
+                    <select >
+                        <option>All Warehouses</option>
+                        <option>Main Warehouse</option>
+                        <option>Branch Warehouse</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label class="filter-label">Date Range</label>
+                    <div style="display:flex; gap:8px;">
+                        <input type="date" value="" placeholder="From Date" style="text-transform:uppercase; font-size: 11px;">
+                        <input type="date" value="" placeholder="To Date" style="text-transform:uppercase; font-size: 11px;">
+                    </div>
+                </div>
+                
+                <button class="btn-clear">
+                    <i data-lucide="rotate-ccw" style="height:14px;"></i> Clear Filters
+                </button>
+            </div>
+
+            <div style="background: #fff; border-radius: 12px; border: 1px solid #f1f5f9; padding: 0; overflow-x: auto; width: 100%;">
+                <table id="transfersTable">
+                    <thead>
+                        <tr>
+                            <th>Transfer ID</th>
+                            <th>From Warehouse</th>
+                            <th>To Warehouse</th>
+                            <th style="display:flex; align-items:center; gap:4px;">Transfer Date <i data-lucide="arrow-down" style="height:14px; color:#6366f1;"></i></th>
+                            <th>Items</th>
+                            <th>Total Quantity</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+                
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; border-top: 1px solid #f1f5f9;">
+                    <div style="color: #64748b; font-size: 13px;">Showing <span style="font-weight:600; color:#0f172a;">1</span> to <span style="font-weight:600; color:#0f172a;">10</span> of <span style="font-weight:600; color:#0f172a;">12</span> entries</div>
+                    <div style="display: flex; gap: 8px;" id="paginationControls">
+                        <button style="width:32px; height:32px; border-radius:6px; border:1px solid #e2e8f0; background:white; color:#64748b; display:flex; align-items:center; justify-content:center; cursor:pointer;"><i data-lucide="chevron-left" style="height:16px;"></i></button>
+                        <button style="width:32px; height:32px; border-radius:6px; border:none; background:#6366f1; color:white; font-weight:600; display:flex; align-items:center; justify-content:center; cursor:pointer;">1</button>
+                        <button style="width:32px; height:32px; border-radius:6px; border:1px solid #e2e8f0; background:white; color:#64748b; font-weight:500; display:flex; align-items:center; justify-content:center; cursor:pointer;">2</button>
+                        <button style="width:32px; height:32px; border-radius:6px; border:1px solid #e2e8f0; background:white; color:#64748b; display:flex; align-items:center; justify-content:center; cursor:pointer;"><i data-lucide="chevron-right" style="height:16px;"></i></button>
+                    </div>
+                </div>
+            </div>
+            </main>
+        </div>
+    </div>
+    <!-- NEW TRANSFER MODAL -->
+    <div class="modal" id="transferModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">New Stock Transfer</h3>
+                <button class="close-btn" id="closeModal"><i data-lucide="x" style="height:20px;"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="transferForm">
+                    <div class="form-row" style="display:flex; gap:16px; margin-bottom:16px;">
+                        <div class="form-group" style="flex:1;">
+                            <label style="display:block; margin-bottom:6px; font-weight:500; font-size:13px; color:#475569;">Transfer ID</label>
+                            <input type="text" id="trfIdInput" style="width:100%; height:40px; padding:0 14px; border:1px solid #e2e8f0; border-radius:8px; box-sizing:border-box; background-color:#f1f5f9; cursor:not-allowed;" readonly required>
+                        </div>
+                        <div class="form-group" style="flex:1;">
+                            <label style="display:block; margin-bottom:6px; font-weight:500; font-size:13px; color:#475569;">Transfer Date</label>
+                            <input type="date" id="trfDateInput" style="width:100%; height:40px; padding:0 14px; border:1px solid #e2e8f0; border-radius:8px; box-sizing:border-box;" required>
+                        </div>
+                    </div>
+                    <div class="form-row" style="display:flex; gap:16px; margin-bottom:16px;">
+                        <div class="form-group" style="flex:1;">
+                            <label style="display:block; margin-bottom:6px; font-weight:500; font-size:13px; color:#475569;">From Warehouse</label>
+                            <select id="fromWarehouseInput" style="width:100%; height:40px; padding:0 14px; border:1px solid #e2e8f0; border-radius:8px; box-sizing:border-box;" required>
+                                <option>Main Warehouse</option>
+                                <option>Branch Warehouse</option>
+                                <option>South Warehouse</option>
+                                <option>West Warehouse</option>
+                                <option>North Warehouse</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="flex:1;">
+                            <label style="display:block; margin-bottom:6px; font-weight:500; font-size:13px; color:#475569;">To Warehouse</label>
+                            <select id="toWarehouseInput" style="width:100%; height:40px; padding:0 14px; border:1px solid #e2e8f0; border-radius:8px; box-sizing:border-box;" required>
+                                <option>Branch Warehouse</option>
+                                <option>Main Warehouse</option>
+                                <option>South Warehouse</option>
+                                <option>West Warehouse</option>
+                                <option>North Warehouse</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row" style="display:flex; gap:16px; margin-bottom:16px;">
+                        <div class="form-group" style="flex:1;">
+                            <label style="display:block; margin-bottom:6px; font-weight:500; font-size:13px; color:#475569;">Product</label>
+                            <input type="text" id="itemsCountInput" list="transferProductOptions" placeholder="e.g. Laptop" style="width:100%; height:40px; padding:0 14px; border:1px solid #e2e8f0; border-radius:8px; box-sizing:border-box;" required><datalist id="transferProductOptions"></datalist>
+                        </div>
+                        <div class="form-group" style="flex:1;">
+                            <label style="display:block; margin-bottom:6px; font-weight:500; font-size:13px; color:#475569;">Total Quantity</label>
+                            <input type="number" id="totalQtyInput" style="width:100%; height:40px; padding:0 14px; border:1px solid #e2e8f0; border-radius:8px; box-sizing:border-box;" required>
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-bottom:16px;">
+                        <label style="display:block; margin-bottom:6px; font-weight:500; font-size:13px; color:#475569;">Status</label>
+                        <select id="statusInput" style="width:100%; height:40px; padding:0 14px; border:1px solid #e2e8f0; border-radius:8px; box-sizing:border-box;" required>
+                            <option value="Completed">Completed</option>
+                            <option value="In Transit">In Transit</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                    <div class="modal-footer justify-end" style="margin-top:20px; display:flex; justify-content:flex-end; gap:12px;">
+                        <button type="button" class="btn btn-secondary outline" id="cancelModal" style="padding:10px 20px; border-radius:8px; border:1px solid #e2e8f0; background:white; cursor:pointer;">Cancel</button>
+                        <button type="submit" class="btn btn-primary" id="submitTransferBtn" style="padding:10px 20px; border-radius:8px; background:#6366f1; color:white; border:none; cursor:pointer;">Save Transfer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+<!-- VIEW SIDE PANEL -->
+    <div class="side-panel" id="viewPanel">
+        <div class="panel-header">
+            <h3>Transfer Details</h3>
+            <button class="close-btn" id="closePanel"><i data-lucide="x" style="height:20px;"></i></button>
+        </div>
+        <div class="panel-body" id="panelBody">
+            <!-- Content filled by JS -->
+        </div>
+    </div>
+    <div class="panel-overlay" id="panelOverlay"></div>
+
+    <script src="js/stock-transfers.js?v=203"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

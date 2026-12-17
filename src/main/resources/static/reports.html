@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="/js/runtime-config.js?v=1"></script>
+    <script src="/js/api-config.js?v=1"></script>
+    <title>Reports - Quantix Inventory</title>
+
+    <!-- DNS Prefetch & Preconnect for Fast Resource Loading -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://unpkg.com">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="/css/sidebar.css">
+    <link rel="stylesheet" href="/css/reports.css?v=605">
+
+    <!-- Lucide Icons & Chart.js -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/css/header.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- FIXED SIDEBAR -->
+        <div id="sidebar-container"></div>
+        <script src="/js/sidebar-loader.js?v=103"></script>
+
+        <!-- MAIN REPORTS CONTENT -->
+        <main class="reports-page-wrapper">
+            <!-- SINGLE TOP HEADER -->
+            <!-- STANDARDIZED HEADER -->
+            <header class="top-header">
+                <div class="header-titles">
+                    <h2>Reports</h2>
+                    <p>View detailed insights and business performance.</p>
+                </div>
+                <div class="header-actions">
+                    <div class="header-search">
+                        <span class="search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+                        <input type="text" id="reportSearchInput" placeholder="Search reports...">
+                    <button type="button" id="clearSearchBtn" class="clear-search-btn" title="Clear search" style="display:none;">&times;</button>
+                    </div>
+                    <div class="dropdown-menu-wrapper">
+                    <button class="icon-btn outline" id="headerFilterBtn" title="Filter by Channel">
+                        <i class="fa-solid fa-filter"></i>
+                    </button>
+                    <div class="custom-dropdown-box" id="filterDropdown">
+                        <div class="custom-dropdown-title">Filter by Channel</div>
+                        <div class="custom-dropdown-item active" data-filter="all"><i data-lucide="layers"></i> All Channels</div>
+                        <div class="custom-dropdown-item" data-filter="wholesale"><i data-lucide="briefcase"></i> Wholesale</div>
+                        <div class="custom-dropdown-item" data-filter="retail"><i data-lucide="store"></i> Retail</div>
+                        <div class="custom-dropdown-item" data-filter="online"><i data-lucide="globe"></i> Online Store</div>
+                        <div class="custom-dropdown-divider"></div>
+                        <div class="custom-dropdown-reset" id="resetFilterBtn"><i data-lucide="rotate-ccw"></i> Reset Filter</div>
+                    </div>
+                </div>
+                    <button class="icon-btn outline" id="downloadIconBtn" title="Export CSV"><i class="fa-solid fa-download"></i></button>
+                    <button class="icon-btn outline" id="themeToggleBtn" title="Toggle Theme">
+                        <i data-lucide="sun" id="themeIcon"></i>
+                    </button>
+                    <div class="notification-wrapper">
+                        <button class="icon-btn outline" id="notifBtn" title="Notifications">
+                            <i data-lucide="bell"></i>
+                            <span class="notif-badge" id="headerNotifBadge" style="display: none;">0</span>
+                        </button>
+                        <div class="dropdown-menu notif-dropdown" id="notifDropdown">
+                            <div class="dropdown-header">
+                                <span>Notifications</span>
+                                <button type="button" class="mark-all-read-link" id="headerMarkAllRead">Mark all as read</button>
+                            </div>
+                            <div class="notif-list-container" id="headerNotifList"></div>
+                            <div class="dropdown-footer">
+                                <a href="notifications.html" class="view-all-notif-link">View All Notifications</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="profile-wrapper">
+                        <button class="profile-btn" id="profileBtn">
+                            <div class="profile-avatar"><i class="fa-solid fa-user"></i></div>
+                            <span>Admin</span>
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </button>
+                        <div class="dropdown-menu profile-dropdown" id="profileDropdown">
+                            <div class="dropdown-item"><i class="fa-regular fa-user"></i> My Profile</div>
+                            <a href="settings.html" class="dropdown-item"><i class="fa-solid fa-gear"></i> Settings</a>
+                            <div class="dropdown-divider"></div>
+                            <a href="login.html" class="dropdown-item text-danger"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- REPORT TOOLBAR: NAVIGATION TABS + DATE RANGE & EXPORT -->
+            <section class="reports-subbar">
+                <!-- Navigation Tabs Group -->
+                <div class="reports-tabs-group">
+                    <button class="report-tab-btn active" data-tab="overview">
+                        <i data-lucide="home"></i>
+                        <span>Overview</span>
+                    </button>
+                    <button class="report-tab-btn" data-tab="sales">
+                        <i data-lucide="bar-chart-2"></i>
+                        <span>Sales Report</span>
+                    </button>
+                    <button class="report-tab-btn" data-tab="profit">
+                        <i data-lucide="dollar-sign"></i>
+                        <span>Profit & Loss</span>
+                    </button>
+                    <button class="report-tab-btn" data-tab="inventory">
+                        <i data-lucide="box"></i>
+                        <span>Inventory Report</span>
+                    </button>
+                    <button class="report-tab-btn" data-tab="lowstock">
+                        <i data-lucide="alert-triangle"></i>
+                        <span>Low Stock Report</span>
+                    </button>
+                    <button class="report-tab-btn" data-tab="purchase">
+                        <i data-lucide="shopping-cart"></i>
+                        <span>Purchase Report</span>
+                    </button>
+                </div>
+
+                <!-- Controls Group (Date Range & Export Report) -->
+                <div class="reports-controls-group">
+                    <!-- Date Range Pill -->
+                    <div class="dropdown-menu-wrapper">
+                        <div class="date-range-pill" id="dateRangeBtn">
+                            <i data-lucide="calendar"></i>
+                            <span id="dateRangeText">01 Jan 2026 &ndash; 31 Dec 2026</span>
+                        </div>
+                        <div class="date-picker-modal" id="dateRangeModal">
+                            <div class="date-modal-header">Select Date Range</div>
+                            <button class="date-preset-btn active" data-preset="all">All Time</button>
+                            <button class="date-preset-btn" data-preset="this_month">This Month</button>
+                            <button class="date-preset-btn" data-preset="last_month">Last Month</button>
+                            <button class="date-preset-btn" data-preset="last_7">Last 7 Days</button>
+                            <button class="date-preset-btn" data-preset="today">Today</button>
+                            <button class="date-preset-btn" data-preset="ytd">Year to Date (2026)</button>
+                            
+                            <!-- Custom Range Inputs -->
+                            <div class="custom-range-divider"></div>
+                            <div class="custom-range-title">Custom Range</div>
+                            <div class="custom-date-inputs">
+                                <input type="date" id="customStartDate" class="custom-date-field" value="2026-01-01">
+                                <span class="custom-date-sep">to</span>
+                                <input type="date" id="customEndDate" class="custom-date-field" value="2026-12-31">
+                            </div>
+                            <div id="dateRangeError" class="date-error-text" style="display:none;">Start date cannot be after end date.</div>
+                            <button type="button" id="applyCustomDateBtn" class="btn-apply-custom-date">Apply Range</button>
+                        </div>
+                    </div>
+
+                    <!-- Export Report Button -->
+                    <div class="dropdown-menu-wrapper">
+                        <button class="btn-export-report" id="exportReportBtn">
+                            <i data-lucide="download"></i>
+                            <span>Export Report</span>
+                            <i data-lucide="chevron-down"></i>
+                        </button>
+                        <div class="custom-dropdown-box export-dropdown-box" id="exportDropdown">
+                            <a href="javascript:void(0)" class="custom-dropdown-item" id="exportPdfBtn">
+                                <i data-lucide="file-text" style="color:#EF4444;"></i> Export as PDF
+                            </a>
+                            <a href="javascript:void(0)" class="custom-dropdown-item" id="exportExcelBtn">
+                                <i data-lucide="sheet" style="color:#10B981;"></i> Export as Excel (.xlsx)
+                            </a>
+                            <a href="javascript:void(0)" class="custom-dropdown-item" id="exportCsvBtn">
+                                <i data-lucide="file-spreadsheet" style="color:#3B82F6;"></i> Export as CSV
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4 KPI METRIC CARDS -->
+            <section class="kpi-cards-grid">
+                <!-- Card 1: Total Sales Revenue -->
+                <div class="kpi-stat-card" id="kpiCard1">
+                    <div class="kpi-card-header">
+                        <div class="kpi-card-icon-box blue" id="kpiIconBox1">
+                            <i data-lucide="shopping-cart"></i>
+                        </div>
+                        <div class="kpi-card-details">
+                            <span class="kpi-card-title" id="kpiTitle1">Total Sales Revenue</span>
+                            <div class="kpi-card-value" id="kpiTotalRevenue">&#8377;0.00</div>
+                            <div class="kpi-card-trend" id="kpiTrend1">
+                                <span class="trend-pill-green" id="kpiTrendBadge1">Live</span>
+                                <span class="trend-period-text">selected period</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Sparkline Wave (Blue) -->
+                    <div class="kpi-card-sparkline">
+                        <svg viewBox="0 0 200 36" preserveAspectRatio="none">
+                            <defs>
+                                <linearGradient id="blueSparkGrad" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.22"/>
+                                    <stop offset="100%" stop-color="#3B82F6" stop-opacity="0.0"/>
+                                </linearGradient>
+                            </defs>
+                            <path d="M 0,26 Q 25,30 50,20 T 100,16 T 150,12 T 200,6 L 200,36 L 0,36 Z" fill="url(#blueSparkGrad)" />
+                            <path d="M 0,26 Q 25,30 50,20 T 100,16 T 150,12 T 200,6" fill="none" stroke="#3B82F6" stroke-width="2.4" stroke-linecap="round" />
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Card 2: Total Profit -->
+                <div class="kpi-stat-card" id="kpiCard2">
+                    <div class="kpi-card-header">
+                        <div class="kpi-card-icon-box green" id="kpiIconBox2">
+                            <i data-lucide="coins"></i>
+                        </div>
+                        <div class="kpi-card-details">
+                            <span class="kpi-card-title" id="kpiTitle2">Total Profit</span>
+                            <div class="kpi-card-value" id="kpiTotalProfit">&#8377;0.00</div>
+                            <div class="kpi-card-trend" id="kpiTrend2">
+                                <span class="trend-pill-green" id="kpiTrendBadge2">Live</span>
+                                <span class="trend-period-text">selected period</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Sparkline Wave (Green) -->
+                    <div class="kpi-card-sparkline">
+                        <svg viewBox="0 0 200 36" preserveAspectRatio="none">
+                            <defs>
+                                <linearGradient id="greenSparkGrad" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#10B981" stop-opacity="0.22"/>
+                                    <stop offset="100%" stop-color="#10B981" stop-opacity="0.0"/>
+                                </linearGradient>
+                            </defs>
+                            <path d="M 0,28 Q 30,26 60,20 T 110,14 T 160,18 T 200,6 L 200,36 L 0,36 Z" fill="url(#greenSparkGrad)" />
+                            <path d="M 0,28 Q 30,26 60,20 T 110,14 T 160,18 T 200,6" fill="none" stroke="#10B981" stroke-width="2.4" stroke-linecap="round" />
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Card 3: Total Orders -->
+                <div class="kpi-stat-card" id="kpiCard3">
+                    <div class="kpi-card-header">
+                        <div class="kpi-card-icon-box orange" id="kpiIconBox3">
+                            <i data-lucide="package"></i>
+                        </div>
+                        <div class="kpi-card-details">
+                            <span class="kpi-card-title" id="kpiTitle3">Total Orders</span>
+                            <div class="kpi-card-value" id="kpiTotalOrders">0</div>
+                            <div class="kpi-card-trend" id="kpiTrend3">
+                                <span class="trend-pill-green" id="kpiTrendBadge3">Live</span>
+                                <span class="trend-period-text">selected period</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Sparkline Wave (Orange) -->
+                    <div class="kpi-card-sparkline">
+                        <svg viewBox="0 0 200 36" preserveAspectRatio="none">
+                            <defs>
+                                <linearGradient id="orangeSparkGrad" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#F97316" stop-opacity="0.22"/>
+                                    <stop offset="100%" stop-color="#F97316" stop-opacity="0.0"/>
+                                </linearGradient>
+                            </defs>
+                            <path d="M 0,30 Q 25,26 55,28 T 110,18 T 160,22 T 200,10 L 200,36 L 0,36 Z" fill="url(#orangeSparkGrad)" />
+                            <path d="M 0,30 Q 25,26 55,28 T 110,18 T 160,22 T 200,10" fill="none" stroke="#F97316" stroke-width="2.4" stroke-linecap="round" />
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Card 4: Total Returns -->
+                <div class="kpi-stat-card" id="kpiCard4">
+                    <div class="kpi-card-header">
+                        <div class="kpi-card-icon-box purple" id="kpiIconBox4">
+                            <i data-lucide="rotate-ccw"></i>
+                        </div>
+                        <div class="kpi-card-details">
+                            <span class="kpi-card-title" id="kpiTitle4">Total Returns</span>
+                            <div class="kpi-card-value" id="kpiTotalReturns">&#8377;0.00</div>
+                            <div class="kpi-card-trend" id="kpiTrend4">
+                                <span class="trend-pill-red" id="kpiTrendBadge4">Live</span>
+                                <span class="trend-period-text">selected period</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Sparkline Wave (Purple) -->
+                    <div class="kpi-card-sparkline">
+                        <svg viewBox="0 0 200 36" preserveAspectRatio="none">
+                            <defs>
+                                <linearGradient id="purpleSparkGrad" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.22"/>
+                                    <stop offset="100%" stop-color="#8B5CF6" stop-opacity="0.0"/>
+                                </linearGradient>
+                            </defs>
+                            <path d="M 0,30 Q 30,25 65,28 T 120,20 T 165,22 T 200,12 L 200,36 L 0,36 Z" fill="url(#purpleSparkGrad)" />
+                            <path d="M 0,30 Q 30,25 65,28 T 120,20 T 165,22 T 200,12" fill="none" stroke="#8B5CF6" stroke-width="2.4" stroke-linecap="round" />
+                        </svg>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MIDDLE SECTION: CHARTS GRID -->
+            <section class="reports-middle-grid">
+                <!-- Sales & Profit Trend Line Chart -->
+                <div class="report-card-container">
+                    <div class="report-card-header">
+                        <div class="report-card-title-group">
+                            <i data-lucide="trending-up"></i>
+                            <h3 id="trendChartTitle">Sales & Profit Trend</h3>
+                        </div>
+                        <div class="sales-profit-legend">
+                            <div class="legend-indicator">
+                                <span class="legend-dot-circle blue"></span>
+                                <span id="legend1Text">Sales Revenue</span>
+                            </div>
+                            <div class="legend-indicator">
+                                <span class="legend-dot-circle green"></span>
+                                <span id="legend2Text">Profit</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chart-canvas-wrapper">
+                        <canvas id="salesProfitTrendChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Revenue by Category Donut Chart -->
+                <div class="report-card-container">
+                    <div class="report-card-header">
+                        <div class="report-card-title-group">
+                            <i data-lucide="pie-chart"></i>
+                            <h3 id="categoryChartTitle">Revenue by Category</h3>
+                        </div>
+                    </div>
+                    <div class="category-chart-layout">
+                        <!-- Donut Canvas Container -->
+                        <div class="donut-canvas-container">
+                            <canvas id="categoryDonutChart"></canvas>
+                            <div class="donut-center-info">
+                                <div class="donut-center-amount" id="donutCenterAmount">&#8377;0</div>
+                                <div class="donut-center-subtitle" id="donutCenterSubtitle">Total Revenue</div>
+                            </div>
+                        </div>
+                        <!-- Legend List -->
+                        <div class="category-legend-list" id="categoryLegendList">
+                            <div class="category-legend-row">
+                                <div class="category-name-group">
+                                    <span class="category-color-dot" style="background: #4F46E5;"></span>
+                                    <span>Electronics</span>
+                                </div>
+                                <span class="category-percentage-val">38.2%</span>
+                            </div>
+                            <div class="category-legend-row">
+                                <div class="category-name-group">
+                                    <span class="category-color-dot" style="background: #0EA5E9;"></span>
+                                    <span>Home & Living</span>
+                                </div>
+                                <span class="category-percentage-val">22.6%</span>
+                            </div>
+                            <div class="category-legend-row">
+                                <div class="category-name-group">
+                                    <span class="category-color-dot" style="background: #F59E0B;"></span>
+                                    <span>Fashion</span>
+                                </div>
+                                <span class="category-percentage-val">16.8%</span>
+                            </div>
+                            <div class="category-legend-row">
+                                <div class="category-name-group">
+                                    <span class="category-color-dot" style="background: #FB923C;"></span>
+                                    <span>Sports</span>
+                                </div>
+                                <span class="category-percentage-val">12.4%</span>
+                            </div>
+                            <div class="category-legend-row">
+                                <div class="category-name-group">
+                                    <span class="category-color-dot" style="background: #EC4899;"></span>
+                                    <span>Others</span>
+                                </div>
+                                <span class="category-percentage-val">9.9%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- BOTTOM SECTION: TOP PERFORMING PRODUCTS & KEY INSIGHTS -->
+            <section class="reports-bottom-grid">
+                <!-- Top Performing Products Table -->
+                <div class="report-card-container">
+                    <div class="report-card-header">
+                        <div class="report-card-title-group">
+                            <i data-lucide="package"></i>
+                            <h3 id="tableSectionTitle">Top Performing Products</h3>
+                        </div>
+                        <a href="products.html" class="view-all-text-link" id="viewAllLink">View All</a>
+                    </div>
+                    <div class="table-scroll-container">
+                        <table class="performing-products-table">
+                            <thead>
+                                <tr id="tableHeaderRow">
+                                    <th class="col-rank">#</th>
+                                    <th>Product Name</th>
+                                    <th>Category</th>
+                                    <th>Units Sold</th>
+                                    <th>Revenue</th>
+                                    <th>Growth</th>
+                                </tr>
+                            </thead>
+                            <tbody id="topPerformingTableBody">
+                                <tr>
+                                    <td colspan="6" style="text-align: center; padding: 36px 16px; color: #64748B; font-size: 13px;">
+                                        Loading workspace report data...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Key Insights Card -->
+                <div class="report-card-container">
+                    <div class="report-card-header">
+                        <div class="report-card-title-group">
+                            <i data-lucide="lightbulb"></i>
+                            <h3>Key Insights</h3>
+                        </div>
+                    </div>
+                    <div class="insights-items-list" id="insightsItemsList">
+                        <!-- Insight 1: Sales increased -->
+                        <div class="insight-item-box">
+                            <div class="insight-icon-square green">
+                                <i data-lucide="trending-up"></i>
+                            </div>
+                            <div class="insight-text-content">
+                                <h4 class="insight-title">Loading workspace performance insights...</h4>
+                                <p class="insight-subtitle">Fetching live metrics from your records.</p>
+                            </div>
+                        </div>
+
+                        <!-- Insight 2: Electronics category -->
+                        <div class="insight-item-box">
+                            <div class="insight-icon-square purple">
+                                <i data-lucide="box"></i>
+                            </div>
+                            <div class="insight-text-content">
+                                <h4 class="insight-title">Category breakdown</h4>
+                                <p class="insight-subtitle">Calculated from filtered sales and inventory.</p>
+                            </div>
+                        </div>
+
+                        <!-- Insight 3: Low stock alert -->
+                        <div class="insight-item-box">
+                            <div class="insight-icon-square amber">
+                                <i data-lucide="alert-triangle"></i>
+                            </div>
+                            <div class="insight-text-content">
+                                <div class="insight-text-header">
+                                    <h4 class="insight-title">Low stock alert</h4>
+                                    <a href="stock.html" class="insight-details-link">View Details &rarr;</a>
+                                </div>
+                                <p class="insight-subtitle">Checking threshold alerts across active products.</p>
+                            </div>
+                        </div>
+
+                        <!-- Insight 4: Highest profit margin -->
+                        <div class="insight-item-box">
+                            <div class="insight-icon-square blue">
+                                <i data-lucide="target"></i>
+                            </div>
+                            <div class="insight-text-content">
+                                <h4 class="insight-title">Highest profit margin</h4>
+                                <p class="insight-subtitle">Home & Living category (24.8%).</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Reports JS Engine -->
+    <script src="/js/reports.js?v=607" defer></script>
+</body>
+</html>

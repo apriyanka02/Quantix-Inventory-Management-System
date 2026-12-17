@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="/js/runtime-config.js?v=1"></script>
+    <script src="/js/api-config.js?v=1"></script>
+    <title>Products - Quantix Inventory</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/products.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="/css/header.css">
+</head>
+<body>
+    <div class="dashboard-layout">
+        
+        <!-- SIDEBAR -->
+        <div id="sidebar-container"></div>    <script src="/js/sidebar-loader.js?v=103"></script>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            
+            <!-- HEADER -->
+            <!-- STANDARDIZED HEADER -->
+            <header class="top-header">
+                <div class="header-titles">
+                    <h2>Products</h2>
+                    <p>Manage your product catalog and product details.</p>
+                </div>
+                <div class="header-actions">
+                    <div class="header-search">
+                        <span class="search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+                        <input type="text" id="mainSearch" placeholder="Search products...">
+                    </div>
+                    <button class="icon-btn outline" title="Filter" id="headerFilterBtn"><i class="fa-solid fa-filter"></i></button>
+                    <button class="icon-btn outline" title="Download" id="downloadBtn"><i class="fa-solid fa-download"></i></button>
+                    <button class="primary-btn" id="addProductBtn"><i class="fa-solid fa-plus"></i> Add Product</button>
+                    <button class="icon-btn outline" id="themeToggleBtn" title="Toggle Theme">
+                        <i data-lucide="sun" id="themeIcon"></i>
+                    </button>
+                    <div class="notification-wrapper">
+                        <button class="icon-btn outline" id="notifBtn" title="Notifications">
+                            <i data-lucide="bell"></i>
+                            <span class="notif-badge" id="headerNotifBadge" style="display: none;">0</span>
+                        </button>
+                        <div class="dropdown-menu notif-dropdown" id="notifDropdown">
+                            <div class="dropdown-header">
+                                <span>Notifications</span>
+                                <button type="button" class="mark-all-read-link" id="headerMarkAllRead">Mark all as read</button>
+                            </div>
+                            <div class="notif-list-container" id="headerNotifList"></div>
+                            <div class="dropdown-footer">
+                                <a href="notifications.html" class="view-all-notif-link">View All Notifications</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="profile-wrapper">
+                        <button class="profile-btn" id="profileBtn">
+                            <div class="profile-avatar"><i class="fa-solid fa-user"></i></div>
+                            <span>Admin</span>
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </button>
+                        <div class="dropdown-menu profile-dropdown" id="profileDropdown">
+                            <div class="dropdown-item"><i class="fa-regular fa-user"></i> My Profile</div>
+                            <a href="settings.html" class="dropdown-item"><i class="fa-solid fa-gear"></i> Settings</a>
+                            <div class="dropdown-divider"></div>
+                            <a href="login.html" class="dropdown-item text-danger"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- SUMMARY CARDS -->
+            <div class="summary-cards">
+                <div class="card">
+                    <div class="card-icon blue">
+                        <i class="fa-solid fa-cube"></i>
+                    </div>
+                    <div class="card-details">
+                        <span class="card-title">Total Products</span>
+                        <h3 class="card-value">0</h3><!--total-->
+                        <div class="card-trend positive">
+                            <i class="fa-solid fa-arrow-up"></i> 12.5% <span>from last month</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-icon green">
+                        <i class="fa-solid fa-table-cells-large"></i>
+                    </div>
+                    <div class="card-details">
+                        <span class="card-title">Categories</span>
+                        <h3 class="card-value">0</h3><!--categories-->
+                        <div class="card-trend positive">
+                            <i class="fa-solid fa-arrow-up"></i> 5% <span>from last month</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-icon orange">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                    </div>
+                    <div class="card-details">
+                        <span class="card-title">Low Stock</span>
+                        <h3 class="card-value">0</h3><!--lowstock-->
+                        <div class="card-trend negative">
+                            <i class="fa-solid fa-arrow-down"></i> 2% <span>from last month</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-icon red">
+                        <i class="fa-solid fa-circle-xmark"></i>
+                    </div>
+                    <div class="card-details">
+                        <span class="card-title">Out of Stock</span>
+                        <h3 class="card-value">0</h3><!--outofstock-->
+                        <div class="card-trend positive">
+                            <i class="fa-solid fa-arrow-up"></i> 1% <span>from last month</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PRODUCT TABLE -->
+            <div class="table-container">
+                <div class="table-header">
+                    <div class="table-search-box">
+                        <span class="search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+                        <input type="text" id="tableSearch" placeholder="Search products...">
+                    </div>
+                    
+                    <div class="table-filters">
+                        <select class="custom-select" id="catFilter">
+                            <option value="">All Categories</option>
+                            <option value="Electronics">Electronics</option>
+                            <option value="Furniture">Furniture</option>
+                            <option value="Sports">Sports</option>
+                        </select>
+                        
+                        <select class="custom-select" id="statFilter">
+                            <option value="">All Status</option>
+                            <option value="Active">Active</option><option value="Inactive">Inactive</option><option value="In Stock">In Stock</option><option value="Low Stock">Low Stock</option><option value="Out of Stock">Out of Stock</option>
+                        </select>
+                        
+                        <select class="custom-select" id="sortFilter">
+                            <option value="">Sort by</option>
+                            <option value="az">Name (A-Z)</option>
+                            <option value="za">Name (Z-A)</option>
+                            <option value="price_asc">Price (Low-High)</option>
+                            <option value="price_desc">Price (High-Low)</option>
+                            <option value="qty_asc">Quantity (Low-High)</option>
+                            <option value="qty_desc">Quantity (High-Low)</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th><input type="checkbox" id="selectAll"></th>
+                                <th>Image</th>
+                                <th>Product Name</th>
+                                <th>SKU</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Quantity</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <!-- Rows will be dynamically populated -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="table-pagination">
+                    <div class="pagination-info">Showing <span id="startIdx">0</span> to <span id="endIdx">0</span> of <span id="totalProducts">0</span> products</div>
+                    <div class="pagination-controls">
+                        <button class="page-btn" id="prevPage"><i class="fa-solid fa-chevron-left"></i></button>
+                        <button class="page-btn active">1</button>
+                        <button class="page-btn">2</button>
+                        <button class="page-btn">3</button>
+                        <span class="page-dots">...</span>
+                        <button class="page-btn">54</button>
+                        <button class="page-btn" id="nextPage"><i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ADD/EDIT MODAL -->
+    <div class="modal" id="productModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Add Product</h3>
+                <button class="close-btn" id="closeModal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="productForm">
+                    <div class="form-group full-width">
+                        <label>Product Image Upload</label>
+                        <div class="image-upload-box">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <p>Click to upload or drag and drop</p>
+                            <input type="file" id="pImage" accept="image/*">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Product Name</label>
+                            <input type="text" id="pName" placeholder="Enter product name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>SKU</label>
+                            <input type="text" id="pSku" placeholder="Enter SKU" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Category</label>
+                            <select id="pCategory" required>
+                                <option value="Electronics">Electronics</option>
+                                <option value="Furniture">Furniture</option>
+                                <option value="Sports">Sports</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Price</label>
+                            <input type="number" id="pPrice" placeholder="0.00" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Quantity</label>
+                            <input type="number" id="pQuantity" placeholder="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Status</label>
+                            <select id="pStatus" required>
+                                <option value="Active">Active</option>
+                                <option value="Inactive">Inactive</option>
+                                <!-- Stock availability auto-computed by backend -->
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Description</label>
+                        <textarea id="pDesc" rows="3" placeholder="Enter product description"></textarea>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" id="cancelModal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- VIEW SIDE PANEL -->
+    <div class="side-panel" id="viewPanel">
+        <div class="panel-header">
+            <h3>Product Details</h3>
+            <button class="close-btn" id="closePanel"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="panel-body" id="panelBody">
+            <!-- Content filled by JS -->
+        </div>
+    </div>
+    <div class="panel-overlay" id="panelOverlay"></div>
+
+    <!-- DELETE CONFIRMATION MODAL -->
+    <div class="modal" id="deleteModal">
+        <div class="modal-content delete-content">
+            <div class="delete-icon-wrapper">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <h3>Delete Product</h3>
+            <p>Are you sure you want to delete this product? This action cannot be undone.</p>
+            <div class="modal-footer justify-center">
+                <button class="btn btn-secondary" id="cancelDelete">Cancel</button>
+                <button class="btn btn-danger" id="confirmDelete">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- BULK ACTIONS BAR -->
+    <div class="bulk-actions" id="bulkActions">
+        <div class="selected-count"><span id="selectedCount">0</span> selected</div>
+        <div class="bulk-buttons">
+            <button class="btn btn-secondary btn-sm" id="bulkExportBtn"><i class="fa-solid fa-download"></i> Export</button>
+            <button class="btn btn-danger btn-sm" id="bulkDeleteBtn"><i class="fa-solid fa-trash-can"></i> Delete</button>
+        </div>
+    </div>
+
+    <script src="js/products.js?v=4"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+        });
+    </script>
+</body>
+</html>

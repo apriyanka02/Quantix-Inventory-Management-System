@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="/js/runtime-config.js?v=1"></script>
+    <script src="/js/api-config.js?v=1"></script>
+    <title>Brands - Quantix</title>
+    <!-- Use existing CSS for sidebar and layout -->
+    <link rel="stylesheet" href="css/products.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Categories Specific Styles */
+        .categories-content {
+            padding: 24px 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* Top Header Override */
+        .cat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .cat-title-section h2 {
+            font-size: 24px;
+            font-weight: 600;
+            color: #0F172A;
+            line-height: 1.2;
+        }
+        
+        .cat-title-section p {
+            font-size: 13px;
+            color: #64748B;
+            margin-top: 4px;
+        }
+
+        .cat-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .cat-search {
+            position: relative;
+            width: 250px;
+        }
+        .cat-search input {
+            width: 100%;
+            padding: 10px 16px 10px 40px;
+            border: 1px solid #E2E8F0;
+            border-radius: 10px;
+            font-size: 13px;
+            outline: none;
+            background: white;
+            transition: border-color 0.2s;
+        }
+        .cat-search input:focus {
+            border-color: #5B5FF8;
+        }
+        .cat-search .search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94A3B8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cat-search .search-icon svg, .cat-search .search-icon i {
+            width: 16px;
+            height: 16px;
+        }
+
+        .btn-icon-only {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border: 1px solid #E2E8F0;
+            cursor: pointer;
+            color: #475569;
+            transition: all 0.2s;
+        }
+        .btn-icon-only:hover {
+            background: #F8FAFC;
+            color: #0F172A;
+        }
+        .btn-icon-only i, .btn-icon-only svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .btn-primary {
+            background: #5B5FF8;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-primary:hover {
+            background: #4A4EE5;
+        }
+        .btn-primary i {
+            width: 16px;
+            height: 16px;
+        }
+
+        .header-bell {
+            position: relative;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border: 1px solid #E2E8F0;
+            cursor: pointer;
+            color: #475569;
+        }
+        .header-bell .badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #EF4444;
+            color: white;
+            font-size: 10px;
+            font-weight: 600;
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+
+        .header-admin {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            background: white;
+            border: 1px solid #E2E8F0;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            color: #1E293B;
+        }
+        .header-admin i {
+            width: 16px;
+            height: 16px;
+            color: #64748B;
+        }
+
+        /* Stats Row */
+        .cat-stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+        .cat-stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+            border: 1px solid #F1F5F9;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+        }
+        .cat-stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cat-stat-icon.purple { background: #EEF2FF; color: #5B5FF8; }
+        .cat-stat-icon.green { background: #ECFDF5; color: #10B981; }
+        .cat-stat-icon.orange { background: #FFF7ED; color: #F59E0B; }
+        .cat-stat-icon.red { background: #FEF2F2; color: #EF4444; }
+        
+        .cat-stat-info { flex: 1; }
+        .cat-stat-info h3 { font-size: 13px; color: #64748B; font-weight: 500; margin-bottom: 4px; }
+        .cat-stat-info .value { font-size: 24px; font-weight: 600; color: #0F172A; line-height: 1; margin-bottom: 8px; }
+        .cat-stat-trend { font-size: 12px; font-weight: 500; display: flex; align-items: center; gap: 4px; }
+        .cat-stat-trend.up { color: #10B981; }
+        .cat-stat-trend.down { color: #EF4444; }
+        .cat-stat-trend span { color: #94A3B8; font-weight: 400; }
+
+        /* Main Grid */
+        .cat-main-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+        }
+
+        /* Left Side: Table */
+        .cat-table-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid #F1F5F9;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+            display: flex;
+            flex-direction: column;
+        }
+        .cat-table-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            gap: 12px;
+        }
+        .cat-table-header .left {
+            flex: 1;
+            position: relative;
+        }
+        .cat-table-header .left input {
+            width: 100%;
+            padding: 10px 16px 10px 40px;
+            border: 1px solid #E2E8F0;
+            border-radius: 10px;
+            font-size: 13px;
+            outline: none;
+        }
+        .cat-table-header .left .search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94A3B8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cat-table-header .left .search-icon svg, .cat-table-header .left .search-icon i {
+            width: 16px;
+            height: 16px;
+        }
+        .cat-table-header .right {
+            display: flex;
+            gap: 12px;
+        }
+        .cat-select {
+            padding: 10px 32px 10px 16px;
+            border: 1px solid #E2E8F0;
+            border-radius: 10px;
+            font-size: 13px;
+            color: #475569;
+            background: white;
+            outline: none;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 14px;
+        }
+
+        .cat-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .cat-table th {
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 500;
+            color: #64748B;
+            border-bottom: 1px solid #F1F5F9;
+        }
+        .cat-table td {
+            padding: 16px;
+            border-bottom: 1px solid #F1F5F9;
+            font-size: 13px;
+            color: #334155;
+            vertical-align: middle;
+        }
+        .cat-checkbox {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+            border: 1px solid #E2E8F0;
+            cursor: pointer;
+        }
+        .cat-name-cell {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+            color: #0F172A;
+        }
+        .cat-icon-box {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cat-icon-box i { width: 18px; height: 18px; }
+
+        .cat-status {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .cat-status.active { background: #ECFDF5; color: #10B981; }
+        .cat-status.inactive { background: #FEF2F2; color: #EF4444; }
+
+        .cat-actions-cell {
+            display: flex;
+            gap: 8px;
+        }
+        .cat-action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            border: 1px solid #E2E8F0;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .cat-action-btn.edit { color: #5B5FF8; }
+        .cat-action-btn.delete { color: #EF4444; }
+
+        .cat-pagination {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 16px;
+        }
+        .cat-page-btn {
+            width: 32px;
+            height: 32px;
+            border: 1px solid #E2E8F0;
+            background: white;
+            color: #475569;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-left: 6px;
+            font-size: 13px;
+        }
+        .cat-page-btn.active {
+            background: #5B5FF8;
+            color: white;
+            border-color: #5B5FF8;
+        }
+
+        /* Right Side: Charts */
+        .cat-right-col {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+        .cat-chart-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid #F1F5F9;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+        }
+        .cat-chart-card h3 {
+            font-size: 15px;
+            font-weight: 600;
+            color: #0F172A;
+            margin-bottom: 24px;
+        }
+        .cat-donut-container {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+        .cat-donut-wrapper {
+            position: relative;
+            width: 140px;
+            height: 140px;
+        }
+        .cat-donut-legend {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .legend-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #475569;
+        }
+        .legend-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+        .legend-value { font-weight: 500; }
+
+        .cat-top-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .cat-top-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .cat-top-item-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .cat-top-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cat-top-info h4 {
+            font-size: 13px;
+            font-weight: 500;
+            color: #0F172A;
+        }
+        .cat-top-info p {
+            font-size: 12px;
+            color: #64748B;
+        }
+        .cat-top-item-right i {
+            width: 16px;
+            height: 16px;
+            color: #94A3B8;
+        }
+
+        /* Modals */
+        .cat-modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15, 23, 42, 0.4);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .cat-modal {
+            background: white;
+            border-radius: 16px;
+            width: 500px;
+            max-width: 90%;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        .cat-modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #F1F5F9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .cat-modal-header h3 { font-size: 16px; font-weight: 600; }
+        .cat-modal-close { background: none; border: none; cursor: pointer; color: #64748B; }
+        .cat-modal-body { padding: 24px; }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 500; color: #334155; margin-bottom: 8px; }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%; padding: 10px 14px; border: 1px solid #E2E8F0; border-radius: 8px; font-size: 13px; outline: none; font-family: 'Poppins', sans-serif;
+        }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: #5B5FF8; }
+        .cat-modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid #F1F5F9;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+        .btn-outline {
+            padding: 10px 16px; border: 1px solid #E2E8F0; background: white; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; color: #334155;
+        }
+        
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- LEFT SIDEBAR -->
+        <div id="sidebar-container"></div>    <script src="/js/sidebar-loader.js?v=103"></script>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content" style="overflow-y: auto;">
+            <div class="categories-content">
+                
+                <!-- TOP HEADER -->
+                <header class="cat-header">
+                    <div class="cat-title-section">
+                        <h2>Brands</h2>
+                        <p>Manage product brands efficiently</p>
+                    </div>
+                    <div class="cat-actions">
+                        <div class="cat-search">
+                            <span class="search-icon"><i data-lucide="search"></i></span>
+                            <input type="text" id="mainSearch" placeholder="Search brands...">
+                        </div>
+                        <button class="btn-icon-only" title="Filter" id="headerFilterBtn"><i data-lucide="filter"></i></button>
+                        <button class="btn-icon-only" title="Download" id="downloadBtn"><i data-lucide="download"></i></button>
+                        <button class="btn-primary" onclick="openAddModal()"><i data-lucide="plus"></i> Add Brand</button>
+                        
+                        <button class="btn-icon-only" id="themeToggleBtn" title="Toggle Theme">
+                            <i data-lucide="sun" id="themeIcon"></i>
+                        </button>
+                        
+                        <div class="notification-wrapper">
+                            <button class="icon-btn outline" id="notifBtn" title="Notifications" style="border: 1px solid #E2E8F0; background: white;">
+                                <i data-lucide="bell"></i>
+                                <span class="notif-badge" id="headerNotifBadge" style="display: none;">0</span>
+                            </button>
+                            <div class="dropdown-menu notif-dropdown" id="notifDropdown">
+                                <div class="dropdown-header">
+                                    <span>Notifications</span>
+                                    <button type="button" class="mark-all-read-link" id="headerMarkAllRead">Mark all as read</button>
+                                </div>
+                                <div class="notif-list-container" id="headerNotifList"></div>
+                                <div class="dropdown-footer">
+                                    <a href="notifications.html" class="view-all-notif-link">View All Notifications</a>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="profile-wrapper">
+                            <button class="profile-btn" id="profileBtn">
+                                <div class="profile-avatar">
+                                    <i class="fa-solid fa-user"></i>
+                                </div>
+                                <span>Admin</span>
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </button>
+                            <div class="dropdown-menu profile-dropdown" id="profileDropdown">
+                                <div class="dropdown-item"><i class="fa-regular fa-user"></i> My Profile</div>
+                                <div class="dropdown-item"><i class="fa-solid fa-gear"></i> Settings</div>
+                                <div class="dropdown-divider"></div>
+                                <div class="dropdown-item text-danger"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</div>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- STATS CARDS -->
+                <div class="cat-stats-row">
+                    <div class="cat-stat-card">
+                        <div class="cat-stat-icon purple"><i data-lucide="tag"></i></div>
+                        <div class="cat-stat-info">
+                            <h3>Total Brands</h3>
+                            <div class="value" id="statTotal">34</div>
+                            <div class="cat-stat-trend up"><i data-lucide="arrow-up" style="width:14px"></i> 14.8% <span>from last month</span></div>
+                        </div>
+                    </div>
+                    <div class="cat-stat-card">
+                        <div class="cat-stat-icon green"><i data-lucide="store"></i></div>
+                        <div class="cat-stat-info">
+                            <h3>Active Brands</h3>
+                            <div class="value" id="statActive">28</div>
+                            <div class="cat-stat-trend up"><i data-lucide="arrow-up" style="width:14px"></i> 9.6% <span>from last month</span></div>
+                        </div>
+                    </div>
+                    <div class="cat-stat-card">
+                        <div class="cat-stat-icon orange"><i data-lucide="alert-circle"></i></div>
+                        <div class="cat-stat-info">
+                            <h3>Low Stock Brands</h3>
+                            <div class="value" id="statLow">5</div>
+                            <div class="cat-stat-trend down"><i data-lucide="arrow-down" style="width:14px"></i> 2.1%</div>
+                        </div>
+                    </div>
+                    <div class="cat-stat-card">
+                        <div class="cat-stat-icon red"><i data-lucide="archive"></i></div>
+                        <div class="cat-stat-info">
+                            <h3>Inactive Brands</h3>
+                            <div class="value" id="statInactive">2</div>
+                            <div class="cat-stat-trend down"><i data-lucide="arrow-down" style="width:14px"></i> 4.1%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MAIN GRID -->
+                <div class="cat-main-grid">
+                    
+                    <!-- LEFT SIDE: TABLE -->
+                    <div class="cat-table-card">
+                        <div class="cat-table-header">
+                            <div class="left">
+                                <span class="search-icon"><i data-lucide="search"></i></span>
+                                <input type="text" id="tableSearch" placeholder="Search brands...">
+                            </div>
+                            <div class="right">
+                                <select class="cat-select" id="statusFilter">
+                                    <option value="all">All Status</option>
+                                    <option value="Active">Active</option>
+                                    <option value="Inactive">Inactive</option>
+                                </select>
+                                <select class="cat-select" id="sortFilter">
+                                    <option value="asc">Name A-Z</option>
+                                    <option value="desc">Name Z-A</option>
+                                    <option value="most_products">Most Products</option>
+                                    <option value="least_products">Least Products</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <table class="cat-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 40px;"><input type="checkbox" class="cat-checkbox" id="selectAll"></th>
+                                    <th>Brand</th>
+                                    <th>Products</th>
+                                    <th>Items in Stock</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="catTableBody">
+                                <!-- Rendered via JS -->
+                            </tbody>
+                        </table>
+                        
+                        <div class="bulk-actions" id="bulkActions">
+                            <div class="selected-count"><span id="selectedCount">0</span> items selected</div>
+                            <div class="bulk-buttons">
+                                <button class="btn btn-outline btn-sm"><i data-lucide="download" style="width:14px"></i> Export</button>
+                                <button class="btn btn-primary btn-sm" style="background:#EF4444;"><i data-lucide="trash-2" style="width:14px"></i> Delete</button>
+                            </div>
+                        </div>
+
+                        <div class="cat-pagination">
+                            <button class="cat-page-btn"><i data-lucide="chevron-left" style="width:16px"></i></button>
+                            <button class="cat-page-btn active">1</button>
+                            <button class="cat-page-btn">2</button>
+                            <button class="cat-page-btn">3</button>
+                            <button class="cat-page-btn"><i data-lucide="chevron-right" style="width:16px"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT SIDE: CHARTS & TOP -->
+                    <div class="cat-right-col">
+                        <div class="cat-chart-card">
+                            <h3>Brands Distribution</h3>
+                            <div class="cat-donut-container">
+                                <div class="cat-donut-wrapper">
+                                    <canvas id="categoryChart"></canvas>
+                                </div>
+                                <div class="cat-donut-legend" style="display:flex; flex-direction:column; gap:12px; margin-top:0; padding-left:20px;">
+                                    <div class="legend-row">
+                                        <div class="legend-label"><div class="legend-dot" style="background:#3B82F6"></div>Electronics</div>
+                                        <div class="legend-value">40%</div>
+                                    </div>
+                                    <div class="legend-row">
+                                        <div class="legend-label"><div class="legend-dot" style="background:#10B981"></div>Computers</div>
+                                        <div class="legend-value">20%</div>
+                                    </div>
+                                    <div class="legend-row">
+                                        <div class="legend-label"><div class="legend-dot" style="background:#F59E0B"></div>Mobile</div>
+                                        <div class="legend-value">15%</div>
+                                    </div>
+                                    <div class="legend-row">
+                                        <div class="legend-label"><div class="legend-dot" style="background:#EF4444"></div>Audio</div>
+                                        <div class="legend-value">10%</div>
+                                    </div>
+                                    <div class="legend-row">
+                                        <div class="legend-label"><div class="legend-dot" style="background:#8B5CF6"></div>Accessories</div>
+                                        <div class="legend-value">8%</div>
+                                    </div>
+                                    <div class="legend-row">
+                                        <div class="legend-label"><div class="legend-dot" style="background:#A78BFA"></div>Others</div>
+                                        <div class="legend-value">7%</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="cat-chart-card">
+                            <h3>Top Brands (By Products)</h3>
+                            <div class="cat-top-list" id="topCatList">
+                                <!-- Rendered via JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODALS -->
+    <div class="cat-modal-overlay" id="addCategoryModal">
+        <div class="cat-modal">
+            <div class="cat-modal-header">
+                <h3 id="modalTitle">Add Brand</h3>
+                <button class="cat-modal-close" onclick="closeModal('addCategoryModal')"><i data-lucide="x"></i></button>
+            </div>
+            <div class="cat-modal-body">
+                <form id="categoryForm">
+                    <div class="form-group">
+                        <label>Brand Name</label>
+                        <input type="text" id="catName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="catDesc" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="catStatus">
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Icon Upload</label>
+                        <input type="file" accept="image/*">
+                    </div>
+                </form>
+            </div>
+            <div class="cat-modal-footer">
+                <button class="btn-outline" onclick="closeModal('addCategoryModal')">Cancel</button>
+                <button class="btn-primary" onclick="saveCategory()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="cat-modal-overlay" id="deleteModal">
+        <div class="cat-modal" style="width: 400px; text-align: center;">
+            <div class="cat-modal-body" style="padding-top: 40px;">
+                <div style="width:60px; height:60px; border-radius:50%; background:#FEF2F2; color:#EF4444; display:flex; align-items:center; justify-content:center; margin: 0 auto 16px;">
+                    <i data-lucide="trash-2" style="width:30px; height:30px;"></i>
+                </div>
+                <h3 style="font-size:18px; margin-bottom:8px; font-weight:600;">Delete Brand?</h3>
+                <p style="color:#64748B; font-size:14px; margin-bottom:24px;">Are you sure you want to delete this category? This action cannot be undone.</p>
+                <div style="display:flex; justify-content:center; gap:12px;">
+                    <button class="btn-outline" onclick="closeModal('deleteModal')">Cancel</button>
+                    <button class="btn-primary" style="background:#EF4444;" onclick="confirmDelete()">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- VIEW PRODUCTS MODAL -->
+    <div class="cat-modal-overlay" id="viewProductsModal">
+        <div class="cat-modal" style="width: 500px;">
+            <div class="cat-modal-header">
+                <h3 id="viewProductsModalTitle">Products</h3>
+                <button class="cat-modal-close" onclick="closeModal('viewProductsModal')"><i data-lucide="x"></i></button>
+            </div>
+            <div class="cat-modal-body" style="max-height: 400px; overflow-y: auto; padding: 0;">
+                <div id="viewProductsList">
+                    <!-- JS will render products here -->
+                </div>
+            </div>
+            <div class="cat-modal-footer">
+                <button class="btn-outline" onclick="closeModal('viewProductsModal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        
+        lucide.createIcons();
+
+        let brandsData = [];
+        let filteredData = [];
+        let deleteId = null;
+        let editId = null;
+        
+        let currentPage = 1;
+        const itemsPerPage = 8;
+
+        async function loadBackendBrands() {
+            try {
+                const res = await fetch('/api/brands');
+                if (res.ok) {
+                    const list = await res.json();
+                    brandsData = list.map(b => ({
+                        id: b.id,
+                        name: b.name,
+                        products: 0,
+                        items: 0,
+                        status: b.status || 'Active',
+                        color: b.color || '#5B5FF8',
+                        bg: b.bg || '#EEF2FF',
+                        icon: b.icon || 'tag'
+                    }));
+                }
+            } catch (e) {
+                console.error('Failed to load brands', e);
+            }
+            applyFilters();
+            updateStats();
+            renderTopCategories();
+            updateChart();
+        }
+
+        function updateStats() {
+            const total = brandsData.length;
+            const active = brandsData.filter(c => c.status === 'Active').length;
+            const inactive = brandsData.filter(c => c.status === 'Inactive').length;
+            const low = brandsData.filter(c => c.items < 125).length;
+            
+            const elTotal = document.getElementById('statTotal');
+            if(elTotal) elTotal.innerText = total;
+            const elActive = document.getElementById('statActive');
+            if(elActive) elActive.innerText = active;
+            const elInactive = document.getElementById('statInactive');
+            if(elInactive) elInactive.innerText = inactive;
+            const elLow = document.getElementById('statLow');
+            if(elLow) elLow.innerText = low;
+        }
+
+        function renderPagination() {
+            const paginationContainer = document.querySelector('.cat-pagination');
+            if(!paginationContainer) return;
+            
+            const totalPages = Math.ceil(filteredData.length / itemsPerPage) || 1;
+            if(currentPage > totalPages) currentPage = totalPages;
+            if(currentPage < 1) currentPage = 1;
+            
+            let html = `<button class="cat-page-btn" onclick="goToPage(${currentPage - 1})"><i data-lucide="chevron-left" style="width:16px"></i></button>`;
+            
+            for(let i=1; i<=totalPages; i++) {
+                if(i <= 3 || i === totalPages || Math.abs(currentPage - i) <= 1) {
+                    html += `<button class="cat-page-btn ${i === currentPage ? 'active' : ''}" onclick="goToPage(${i})">${i}</button>`;
+                } else if(i === 4 && totalPages > 4 && currentPage < totalPages - 2) {
+                    html += `<button class="cat-page-btn">...</button>`;
+                }
+            }
+            
+            html += `<button class="cat-page-btn" onclick="goToPage(${currentPage + 1})"><i data-lucide="chevron-right" style="width:16px"></i></button>`;
+            paginationContainer.innerHTML = html;
+            lucide.createIcons();
+        }
+
+        window.goToPage = function(page) {
+            const totalPages = Math.ceil(filteredData.length / itemsPerPage) || 1;
+            if(page >= 1 && page <= totalPages) {
+                currentPage = page;
+                renderTable();
+            }
+        };
+
+        function renderTable() {
+            const tbody = document.getElementById('catTableBody');
+            tbody.innerHTML = '';
+            
+            if (filteredData.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 48px 20px; color: #64748B; font-size: 13.5px;">
+                            <i data-lucide="tag" style="width: 32px; height: 32px; color: #CBD5E1; margin: 0 auto 10px; display: block;"></i>
+                            No brands found in your workspace.<br>
+                            Click <strong>Add Brand</strong> to register your first brand.
+                        </td>
+                    </tr>
+                `;
+                lucide.createIcons();
+                renderPagination();
+                return;
+            }
+
+            const startIdx = (currentPage - 1) * itemsPerPage;
+            const paginatedData = filteredData.slice(startIdx, startIdx + itemsPerPage);
+            
+            paginatedData.forEach(cat => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><input type="checkbox" class="cat-checkbox" onchange="updateBulkActions()"></td>
+                    <td>
+                        <div class="cat-name-cell">
+                            <div class="cat-icon-box" style="background: ${cat.bg}; color: ${cat.color};">
+                                <i data-lucide="${cat.icon}"></i>
+                            </div>
+                            <span>${cat.name}</span>
+                        </div>
+                    </td>
+                    <td>${cat.products}</td>
+                    <td>${cat.items}</td>
+                    <td><span class="cat-status ${cat.status.toLowerCase()}">${cat.status}</span></td>
+                    <td>
+                        <div class="cat-actions-cell">
+                            <button class="cat-action-btn edit" onclick="openEditModal(${cat.id})"><i data-lucide="edit-2" style="width:14px"></i></button>
+                            <button class="cat-action-btn delete" onclick="openDeleteModal(${cat.id})"><i data-lucide="trash-2" style="width:14px"></i></button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            lucide.createIcons();
+            renderPagination();
+        }
+
+        function renderTopCategories() {
+            const topList = document.getElementById('topCatList');
+            const top5 = [...brandsData].sort((a,b) => b.products - a.products).slice(0, 5);
+            topList.innerHTML = '';
+            top5.forEach(cat => {
+                const div = document.createElement('div');
+                div.className = 'cat-top-item';
+                div.innerHTML = `
+                    <div class="cat-top-item-left">
+                        <img src="https://ui-avatars.com/api/?name=${cat.name}&background=${cat.color.substring(1)}&color=fff&rounded=true&size=40" alt="${cat.name}" style="width:40px; height:40px; border-radius:10px;">
+                        <div class="cat-top-info">
+                            <h4>${cat.name}</h4>
+                            <p>${cat.products} products</p>
+                        </div>
+                    </div>
+                    <div class="cat-top-item-right" style="cursor: pointer;" onclick="viewBrandProducts('${cat.name}')">
+                        <i data-lucide="chevron-right"></i>
+                    </div>
+                `;
+                topList.appendChild(div);
+            });
+            lucide.createIcons();
+        }
+
+        let catChartInstance = null;
+        function updateChart() {
+            const chartCanvas = document.getElementById('categoryChart');
+            if (!chartCanvas) return;
+            const ctx = chartCanvas.getContext('2d');
+            if(catChartInstance) {
+                catChartInstance.destroy();
+            }
+            
+            const labels = brandsData.length > 0 ? brandsData.slice(0, 6).map(b => b.name) : ["No Brands"];
+            const data = brandsData.length > 0 ? brandsData.slice(0, 6).map((b, i) => Math.max(1, 10 - i)) : [1];
+            const colors = brandsData.length > 0 ? ["#3B82F6", "#10B981", "#F59E0B", "#EF4444", "#8B5CF6", "#A78BFA"] : ["#E2E8F0"];
+
+            catChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: colors,
+                        borderWidth: 2,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    cutout: '75%',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    }
+                },
+                plugins: [{
+                    id: 'centerText',
+                    beforeDraw: function(chart) {
+                        var width = chart.width, height = chart.height, ctx = chart.ctx;
+                        ctx.restore();
+                        ctx.font = "600 22px Poppins";
+                        ctx.textBaseline = "middle";
+                        ctx.fillStyle = "#0F172A";
+                        var text = String(brandsData.length), textX = Math.round((width - ctx.measureText(text).width) / 2), textY = height / 2 - 8;
+                        ctx.fillText(text, textX, textY);
+                        
+                        ctx.font = "400 12px Poppins";
+                        ctx.fillStyle = "#64748B";
+                        var text2 = "Total", text2X = Math.round((width - ctx.measureText(text2).width) / 2), text2Y = height / 2 + 12;
+                        ctx.fillText(text2, text2X, text2Y);
+                        ctx.save();
+                    }
+                }]
+            });
+        }
+
+        // Filter and Sort Logic
+        document.getElementById('tableSearch').addEventListener('input', applyFilters);
+        const mainSearch = document.getElementById('mainSearch');
+        if(mainSearch) mainSearch.addEventListener('input', applyFilters);
+
+        document.getElementById('statusFilter').addEventListener('change', applyFilters);
+        document.getElementById('sortFilter').addEventListener('change', applyFilters);
+
+        function applyFilters() {
+            const q = document.getElementById('tableSearch').value.toLowerCase();
+            const mq = mainSearch ? mainSearch.value.toLowerCase() : '';
+            const query = q || mq;
+            const status = document.getElementById('statusFilter').value;
+            const sort = document.getElementById('sortFilter').value;
+
+            filteredData = brandsData.filter(c => {
+                const matchName = c.name.toLowerCase().includes(query);
+                const matchStatus = status === 'all' || c.status === status;
+                return matchName && matchStatus;
+            });
+
+            if(sort === 'asc') {
+                filteredData.sort((a, b) => a.name.localeCompare(b.name));
+            } else if(sort === 'desc') {
+                filteredData.sort((a, b) => b.name.localeCompare(a.name));
+            } else if(sort === 'most_products') {
+                filteredData.sort((a, b) => b.products - a.products);
+            } else if(sort === 'least_products') {
+                filteredData.sort((a, b) => a.products - b.products);
+            }
+            
+            currentPage = 1;
+            renderTable();
+        }
+
+        // Select All
+        document.getElementById('selectAll').addEventListener('change', (e) => {
+            const checkboxes = document.querySelectorAll('.cat-checkbox:not(#selectAll)');
+            checkboxes.forEach(cb => cb.checked = e.target.checked);
+            updateBulkActions();
+        });
+
+        // Bulk Actions
+        window.updateBulkActions = function() {
+            const checkboxes = document.querySelectorAll('.cat-checkbox:not(#selectAll)');
+            const checkedCount = Array.from(checkboxes).filter(cb => cb.checked).length;
+            const selectAll = document.getElementById('selectAll');
+            const bulkActions = document.getElementById('bulkActions');
+            const selectedCount = document.getElementById('selectedCount');
+
+            selectedCount.textContent = checkedCount;
+
+            if (checkedCount > 0) {
+                bulkActions.classList.add('active');
+            } else {
+                bulkActions.classList.remove('active');
+            }
+
+            selectAll.checked = checkedCount > 0 && checkedCount === checkboxes.length;
+        };
+
+        // Modal Logic
+        window.openAddModal = function() {
+            editId = null;
+            document.getElementById('modalTitle').innerText = 'Add Brand';
+            document.getElementById('categoryForm').reset();
+            document.getElementById('addCategoryModal').style.display = 'flex';
+        }
+        window.openEditModal = function(id) {
+            editId = id;
+            document.getElementById('modalTitle').innerText = 'Edit Category';
+            const cat = brandsData.find(c => c.id === id);
+            if(cat) {
+                document.getElementById('catName').value = cat.name;
+                document.getElementById('catStatus').value = cat.status;
+            }
+            document.getElementById('addCategoryModal').style.display = 'flex';
+        }
+        window.openDeleteModal = function(id) {
+            deleteId = id;
+            document.getElementById('deleteModal').style.display = 'flex';
+        }
+        window.closeModal = function(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+        
+        window.viewBrandProducts = async function(name) {
+            document.getElementById('viewProductsModalTitle').innerText = name + ' Products';
+            const list = document.getElementById('viewProductsList');
+            list.innerHTML = '';
+
+            let products = [];
+            try {
+                const res = await fetch('/api/products');
+                if (res.ok) {
+                    const all = await res.json();
+                    products = all.filter(p => (p.name && p.name.toLowerCase().includes(name.toLowerCase())) || (p.category && p.category.toLowerCase() === name.toLowerCase()));
+                }
+            } catch (e) {}
+
+            if (products.length === 0) {
+                list.innerHTML = '<div style="padding: 24px; text-align: center; color: #64748B; font-size: 13px;">No products associated with this brand yet.</div>';
+            } else {
+                products.forEach(p => {
+                    const item = document.createElement('div');
+                    item.style.display = 'flex';
+                    item.style.alignItems = 'center';
+                    item.style.padding = '16px 24px';
+                    item.style.borderBottom = '1px solid #E2E8F0';
+                    item.style.gap = '16px';
+                    
+                    item.innerHTML = `
+                        <div style="width: 40px; height: 40px; border-radius: 8px; background: #F8FAFC; display: flex; align-items: center; justify-content: center; color: #64748B;">
+                            <i data-lucide="box" style="width: 20px; height: 20px;"></i>
+                        </div>
+                        <div style="flex: 1;">
+                            <h4 style="font-size: 14px; color: #0F172A; font-weight: 500; margin-bottom: 4px;">${p.name}</h4>
+                            <p style="font-size: 12px; color: #64748B;">SKU: ${p.sku || '-'}</p>
+                        </div>
+                        <div style="font-weight: 600; color: #0F172A;">
+                            &#8377;${Number(p.sellPrice || 0).toLocaleString()}
+                        </div>
+                    `;
+                    list.appendChild(item);
+                });
+            }
+
+            document.getElementById('viewProductsModal').style.display = 'flex';
+            lucide.createIcons();
+        }
+
+        window.saveCategory = async function() {
+            const name = document.getElementById('catName').value;
+            const status = document.getElementById('catStatus').value;
+            if(!name) return;
+
+            try {
+                if(editId) {
+                    const res = await fetch(`/api/brands/${editId}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ name, status })
+                    });
+                    if (!res.ok) {
+                        const err = await res.json().catch(() => ({}));
+                        alert(err.message || 'Error updating brand (Demo is read-only)');
+                        return;
+                    }
+                } else {
+                    const res = await fetch('/api/brands', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ name, status, color: '#5B5FF8', bg: '#EEF2FF', icon: 'tag' })
+                    });
+                    if (!res.ok) {
+                        const err = await res.json().catch(() => ({}));
+                        alert(err.message || 'Error creating brand (Demo is read-only)');
+                        return;
+                    }
+                }
+                await loadBackendBrands();
+                closeModal('addCategoryModal');
+            } catch (e) {
+                console.error('Error saving brand', e);
+            }
+        };
+
+        window.confirmDelete = async function() {
+            if(deleteId) {
+                try {
+                    const res = await fetch(`/api/brands/${deleteId}`, { method: 'DELETE' });
+                    if (!res.ok) {
+                        const err = await res.json().catch(() => ({}));
+                        alert(err.message || 'Error deleting brand (Demo is read-only)');
+                        return;
+                    }
+                    await loadBackendBrands();
+                } catch (e) {
+                    console.error('Error deleting brand', e);
+                }
+            }
+            closeModal('deleteModal');
+        };
+
+        // Initial render
+        loadBackendBrands();
+
+        // Header Buttons Logic (header.js owns #notifBtn & #profileBtn)
+        const headerFilterBtn = document.getElementById('headerFilterBtn');
+        if (headerFilterBtn) {
+            headerFilterBtn.addEventListener('click', () => {
+                const filtersSection = document.querySelector('.cat-table-header');
+                if (filtersSection) {
+                    filtersSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    filtersSection.style.transition = 'all 0.3s ease';
+                    filtersSection.style.transform = 'scale(1.02)';
+                    filtersSection.style.boxShadow = '0 0 15px rgba(91, 95, 248, 0.4)';
+                    setTimeout(() => {
+                        filtersSection.style.transform = 'scale(1)';
+                        filtersSection.style.boxShadow = 'none';
+                    }, 600);
+                }
+            });
+        }
+
+        const downloadBtn = document.getElementById('downloadBtn');
+        if (downloadBtn) {
+            downloadBtn.addEventListener('click', () => {
+                const sourceList = (filteredData && filteredData.length > 0) ? filteredData : [];
+                const headers = ['Brand Name', 'Products', 'Total Items', 'Status'];
+                const rows = sourceList.map(b => [b.name, b.products || 0, b.items || 0, b.status || 'Active']);
+                if (window.QuantixCSV) {
+                    window.QuantixCSV.exportRows('brands.csv', headers, rows);
+                } else {
+                    if (rows.length === 0) { alert('No brands match the current filters to export.'); return; }
+                    const esc = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+                    const csv = '\uFEFF' + [headers, ...rows].map(r => r.map(esc).join(',')).join('\r\n');
+                    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a'); a.href = url; a.download = 'brands.csv';
+                    document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+                }
+            });
+        }
+
+
+
+    </script>
+</body>
+</html>
+

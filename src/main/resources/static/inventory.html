@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="/js/runtime-config.js?v=1"></script>
+    <script src="/js/api-config.js?v=1"></script>
+    <title>Inventory Overview - Quantix</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/inventory.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/css/header.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- LEFT SIDEBAR -->
+    <div id="sidebar-container"></div>
+    <script src="/js/sidebar-loader.js?v=103"></script>
+
+    <!-- CONTENT SECTION -->
+    <div class="main-wrapper">
+        <!-- TOP NAVBAR -->
+        <!-- STANDARDIZED HEADER -->
+            <header class="top-header">
+                <div class="header-titles">
+                    <h2>Inventory</h2>
+                    <p>Monitor and manage your inventory operations.</p>
+                </div>
+                <div class="header-actions">
+                    <div class="header-search">
+                        <span class="search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+                        <input type="text" id="mainSearch" placeholder="Search inventory...">
+                    </div>
+                    <button class="icon-btn outline" title="Filter" id="headerFilterBtn"><i class="fa-solid fa-filter"></i></button>
+                    <button class="icon-btn outline" title="Download" id="downloadBtn"><i class="fa-solid fa-download"></i></button>
+                    <button class="primary-btn" id="addProductBtn"><i class="fa-solid fa-plus"></i> Add Product</button>
+                    <button class="icon-btn outline" id="themeToggleBtn" title="Toggle Theme">
+                        <i data-lucide="sun" id="themeIcon"></i>
+                    </button>
+                    <div class="notification-wrapper">
+                        <button class="icon-btn outline" id="notifBtn" title="Notifications">
+                            <i data-lucide="bell"></i>
+                            <span class="notif-badge" id="headerNotifBadge" style="display: none;">0</span>
+                        </button>
+                        <div class="dropdown-menu notif-dropdown" id="notifDropdown">
+                            <div class="dropdown-header">
+                                <span>Notifications</span>
+                                <button type="button" class="mark-all-read-link" id="headerMarkAllRead">Mark all as read</button>
+                            </div>
+                            <div class="notif-list-container" id="headerNotifList"></div>
+                            <div class="dropdown-footer">
+                                <a href="notifications.html" class="view-all-notif-link">View All Notifications</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="profile-wrapper">
+                        <button class="profile-btn" id="profileBtn">
+                            <div class="profile-avatar"><i class="fa-solid fa-user"></i></div>
+                            <span>Admin</span>
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </button>
+                        <div class="dropdown-menu profile-dropdown" id="profileDropdown">
+                            <div class="dropdown-item"><i class="fa-regular fa-user"></i> My Profile</div>
+                            <a href="settings.html" class="dropdown-item"><i class="fa-solid fa-gear"></i> Settings</a>
+                            <div class="dropdown-divider"></div>
+                            <a href="login.html" class="dropdown-item text-danger"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+        <main class="dashboard-content">
+            <!-- FIRST ROW -->
+            <div class="stats-row">
+                <div class="stat-card card">
+                    <div class="stat-icon-wrapper" style="background:#f3f1ff; color:#6C63FF; display:flex; align-items:center; justify-content:center;">
+                        <i data-lucide="package" class="stat-icon"></i>
+                    </div>
+                    <div class="stat-details">
+                        <h3 class="stat-title">Total Inventory Items</h3>
+                        <div style="display:flex; align-items:center; gap: 8px;">
+                            <span class="stat-value">0</span>
+                        </div>
+                        <p class="stat-trend trend-up"><i data-lucide="arrow-up"></i> 8.4% <span class="trend-text">from last month</span></p>
+                    </div>
+                </div>
+                
+                <div class="stat-card card">
+                    <div class="stat-icon-wrapper" style="background:#e8fbf6; color:#05cd99; display:flex; align-items:center; justify-content:center;">
+                        <i data-lucide="building" class="stat-icon"></i>
+                    </div>
+                    <div class="stat-details">
+                        <h3 class="stat-title">Warehouses</h3>
+                        <div style="display:flex; align-items:center; gap: 8px;">
+                            <span class="stat-value">0</span>
+                        </div>
+                        <p class="stat-trend text-secondary"><i data-lucide="minus" style="width:12px"></i> 0% <span class="trend-text">from last month</span></p>
+                    </div>
+                </div>
+
+                <div class="stat-card card">
+                    <div class="stat-icon-wrapper" style="background:#fff9e6; color:#d97706; display:flex; align-items:center; justify-content:center;">
+                        <i data-lucide="dollar-sign" class="stat-icon"></i>
+                    </div>
+                    <div class="stat-details">
+                        <h3 class="stat-title">Inventory Value</h3>
+                        <div style="display:flex; align-items:center; gap: 8px;">
+                            <span class="stat-value">&#8377; 0</span>
+                        </div>
+                        <p class="stat-trend trend-up"><i data-lucide="arrow-up"></i> 12.6% <span class="trend-text">from last month</span></p>
+                    </div>
+                </div>
+
+                <div class="stat-card card">
+                    <div class="stat-icon-wrapper" style="background:#feecec; color:#ee5d50; display:flex; align-items:center; justify-content:center;">
+                        <i data-lucide="heart-pulse" class="stat-icon"></i>
+                    </div>
+                    <div class="stat-details">
+                        <h3 class="stat-title">Stock Health</h3>
+                        <div style="display:flex; align-items:center; gap: 8px;">
+                            <span class="stat-value">0%</span>
+                        </div>
+                        <div style="margin-top: 4px;"><span class="status-badge status-healthy">Excellent</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECOND ROW -->
+            <div class="grid-row-2">
+                <!-- Inventory Overview Card -->
+                <div class="card inventory-table-card">
+                    <div class="card-header" style="margin-bottom: 24px;">
+                        <h3 class="card-title" style="font-size:18px">Inventory Overview</h3>
+                        <div class="table-filters" style="display:flex; gap:12px; align-items:center;">
+                            <select class="custom-select" id="warehouseFilter" style="padding:8px 12px; border:1px solid #edf0f5; border-radius:8px; font-size:13px; outline:none; background:white; color:#1a1e29;">
+                                <option value="">All Warehouses</option>
+                                <option value="Main Warehouse">Main Warehouse</option>
+                                <option value="Warehouse B">Warehouse B</option>
+                                <option value="Warehouse C">Warehouse C</option>
+                                <option value="Warehouse D">Warehouse D</option>
+                            </select>
+                            <a href="#" class="view-all" style="font-size: 13px; color: #6C63FF; text-decoration: none; font-weight: 500;">View All</a>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table inventory-table">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Warehouse</th>
+                                    <th>Available</th>
+                                    <th>Reserved</th>
+                                    <th>Damaged</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <div class="product-cell">
+                                            <div class="prod-img"><i data-lucide="laptop"></i></div>
+                                            Laptop
+                                        </div>
+                                    </td>
+                                    <td>Main Warehouse</td>
+                                    <td>42</td>
+                                    <td>8</td>
+                                    <td>1</td>
+                                    <td><span class="status-badge status-healthy">Healthy</span></td>
+                                    <td>
+                                        <div class="action-buttons" style="position:relative; overflow:visible;">
+                                            <button class="view-btn"><i data-lucide="eye"></i></button>
+                                            <button class="options-btn"><i data-lucide="more-horizontal"></i></button>
+                                            <div class="dropdown-menu options-dropdown" style="position:absolute; right:0; top:100%; min-width:140px; z-index:100;">
+                                                <div class="dropdown-item" style="cursor:pointer;"><i data-lucide="edit-2" style="width:16px; height:16px; margin-right:8px;"></i> Edit</div>
+                                                <div class="dropdown-divider"></div>
+                                                <div class="dropdown-item text-danger" style="cursor:pointer;"><i data-lucide="trash-2" style="width:16px; height:16px; margin-right:8px;"></i> Delete</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="product-cell">
+                                            <div class="prod-img"><i data-lucide="mouse"></i></div>
+                                            Wireless Mouse
+                                        </div>
+                                    </td>
+                                    <td>Warehouse B</td>
+                                    <td>3</td>
+                                    <td>2</td>
+                                    <td>0</td>
+                                    <td><span class="status-badge status-low">Low Stock</span></td>
+                                    <td>
+                                        <div class="action-buttons" style="position:relative; overflow:visible;">
+                                            <button class="view-btn"><i data-lucide="eye"></i></button>
+                                            <button class="options-btn"><i data-lucide="more-horizontal"></i></button>
+                                            <div class="dropdown-menu options-dropdown" style="position:absolute; right:0; top:100%; min-width:140px; z-index:100;">
+                                                <div class="dropdown-item" style="cursor:pointer;"><i data-lucide="edit-2" style="width:16px; height:16px; margin-right:8px;"></i> Edit</div>
+                                                <div class="dropdown-divider"></div>
+                                                <div class="dropdown-item text-danger" style="cursor:pointer;"><i data-lucide="trash-2" style="width:16px; height:16px; margin-right:8px;"></i> Delete</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="product-cell">
+                                            <div class="prod-img"><i data-lucide="keyboard"></i></div>
+                                            Keyboard
+                                        </div>
+                                    </td>
+                                    <td>Main Warehouse</td>
+                                    <td>15</td>
+                                    <td>4</td>
+                                    <td>0</td>
+                                    <td><span class="status-badge status-healthy">Healthy</span></td>
+                                    <td>
+                                        <div class="action-buttons" style="position:relative; overflow:visible;">
+                                            <button class="view-btn"><i data-lucide="eye"></i></button>
+                                            <button class="options-btn"><i data-lucide="more-horizontal"></i></button>
+                                            <div class="dropdown-menu options-dropdown" style="position:absolute; right:0; top:100%; min-width:140px; z-index:100;">
+                                                <div class="dropdown-item" style="cursor:pointer;"><i data-lucide="edit-2" style="width:16px; height:16px; margin-right:8px;"></i> Edit</div>
+                                                <div class="dropdown-divider"></div>
+                                                <div class="dropdown-item text-danger" style="cursor:pointer;"><i data-lucide="trash-2" style="width:16px; height:16px; margin-right:8px;"></i> Delete</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="product-cell">
+                                            <div class="prod-img"><i data-lucide="monitor"></i></div>
+                                            Monitor
+                                        </div>
+                                    </td>
+                                    <td>Warehouse C</td>
+                                    <td>7</td>
+                                    <td>1</td>
+                                    <td>2</td>
+                                    <td><span class="status-badge status-critical">Critical</span></td>
+                                    <td>
+                                        <div class="action-buttons" style="position:relative; overflow:visible;">
+                                            <button class="view-btn"><i data-lucide="eye"></i></button>
+                                            <button class="options-btn"><i data-lucide="more-horizontal"></i></button>
+                                            <div class="dropdown-menu options-dropdown" style="position:absolute; right:0; top:100%; min-width:140px; z-index:100;">
+                                                <div class="dropdown-item" style="cursor:pointer;"><i data-lucide="edit-2" style="width:16px; height:16px; margin-right:8px;"></i> Edit</div>
+                                                <div class="dropdown-divider"></div>
+                                                <div class="dropdown-item text-danger" style="cursor:pointer;"><i data-lucide="trash-2" style="width:16px; height:16px; margin-right:8px;"></i> Delete</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="product-cell">
+                                            <div class="prod-img" style="display:flex;align-items:center;justify-content:center"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-armchair"><path d="M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3"/><path d="M3 11v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v2H7v-2a2 2 0 0 0-4 0Z"/><path d="M5 18v2"/><path d="M19 18v2"/></svg></div>
+                                            Office Chair
+                                        </div>
+                                    </td>
+                                    <td>Warehouse D</td>
+                                    <td>12</td>
+                                    <td>3</td>
+                                    <td>0</td>
+                                    <td><span class="status-badge status-healthy">Healthy</span></td>
+                                    <td>
+                                        <div class="action-buttons" style="position:relative; overflow:visible;">
+                                            <button class="view-btn"><i data-lucide="eye"></i></button>
+                                            <button class="options-btn"><i data-lucide="more-horizontal"></i></button>
+                                            <div class="dropdown-menu options-dropdown" style="position:absolute; right:0; top:100%; min-width:140px; z-index:100;">
+                                                <div class="dropdown-item" style="cursor:pointer;"><i data-lucide="edit-2" style="width:16px; height:16px; margin-right:8px;"></i> Edit</div>
+                                                <div class="dropdown-divider"></div>
+                                                <div class="dropdown-item text-danger" style="cursor:pointer;"><i data-lucide="trash-2" style="width:16px; height:16px; margin-right:8px;"></i> Delete</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:auto; padding-top:16px;">
+                        <span style="font-size:13px; color:#8c93a1">Showing <span id="invStartIdx">0</span> to <span id="invEndIdx">0</span> of <span id="invTotalItems">0</span> items</span>
+                        <div class="pagination">
+                            <button class="page-btn"><i data-lucide="chevron-left" style="width:16px;height:16px"></i></button>
+                            <button class="page-btn active">1</button>
+                            <button class="page-btn">2</button>
+                            <button class="page-btn">3</button>
+                            <button class="page-btn">4</button>
+                            <button class="page-btn">5</button>
+                            <button class="page-btn"><i data-lucide="chevron-right" style="width:16px;height:16px"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stock Status -->
+                <div class="card stock-status-card">
+                    <div class="card-header" style="margin-bottom:0">
+                        <h3 class="card-title" style="font-size:18px">Stock Status</h3>
+                    </div>
+                    <div class="donut-container" style="flex-direction: row; justify-content: center; gap: 40px; padding: 20px;">
+                        <div class="donut-box" style="margin-bottom: 0;">
+                            <canvas id="stockStatusChart"></canvas>
+                            <div class="donut-inner">
+                                <div class="val">0</div>
+                                <div class="lbl">Total Items</div>
+                            </div>
+                        </div>
+                        <div class="donut-legend-grid" style="padding: 0; flex: 1;">
+                            <div class="legend-row">
+                                <div class="legend-row-left"><div class="legend-dot" style="background:#05cd99"></div>In Stock</div>
+                                <span>0%</span>
+                            </div>
+                            <div class="legend-row">
+                                <div class="legend-row-left"><div class="legend-dot" style="background:#f59e0b"></div>Low Stock</div>
+                                <span>0%</span>
+                            </div>
+                            <div class="legend-row">
+                                <div class="legend-row-left"><div class="legend-dot" style="background:#ee5d50"></div>Inactive</div>
+                                <span>0%</span>
+                            </div>
+                            <div class="legend-row">
+                                <div class="legend-row-left"><div class="legend-dot" style="background:#a855f7"></div>Out of Stock</div>
+                                <span>0%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- THIRD ROW -->
+            <div class="grid-row-3">
+                <!-- Warehouse Utilization -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Warehouse Utilization</h3>
+                    </div>
+                    <div class="utilization-list">
+                        <div class="utilization-item">
+                            <div class="util-icon"><i data-lucide="building"></i></div>
+                            <div class="util-info">
+                                <div class="util-header">
+                                    <span>Main Warehouse</span>
+                                    <span>85%</span>
+                                </div>
+                                <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:0%" data-target="85%"></div></div>
+                            </div>
+                        </div>
+                        <div class="utilization-item">
+                            <div class="util-icon"><i data-lucide="building"></i></div>
+                            <div class="util-info">
+                                <div class="util-header">
+                                    <span>Warehouse B</span>
+                                    <span>61%</span>
+                                </div>
+                                <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:0%" data-target="61%"></div></div>
+                            </div>
+                        </div>
+                        <div class="utilization-item">
+                            <div class="util-icon"><i data-lucide="building"></i></div>
+                            <div class="util-info">
+                                <div class="util-header">
+                                    <span>Warehouse C</span>
+                                    <span>73%</span>
+                                </div>
+                                <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:0%" data-target="73%"></div></div>
+                            </div>
+                        </div>
+                        <div class="utilization-item">
+                            <div class="util-icon"><i data-lucide="building"></i></div>
+                            <div class="util-info">
+                                <div class="util-header">
+                                    <span>Warehouse D</span>
+                                    <span>48%</span>
+                                </div>
+                                <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:0%" data-target="48%"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Stock Movements -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Recent Stock Movements</h3>
+                        <a href="#" class="view-all">View All</a>
+                    </div>
+                    <div class="timeline-container">
+                        <div class="timeline-item">
+                            <div class="timeline-icon bg-light-green"><i data-lucide="arrow-up" style="width:16px;height:16px"></i></div>
+                            <div class="timeline-content">
+                                <div>
+                                    <div class="timeline-title">Stock In</div>
+                                    <div class="timeline-subtitle">Dell Monitor</div>
+                                </div>
+                                <div style="text-align:right">
+                                    <div class="timeline-amount" style="color:#1a1e29">+25</div>
+                                    <div class="timeline-subtitle">2 mins ago</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-icon bg-light-red"><i data-lucide="arrow-down" style="width:16px;height:16px"></i></div>
+                            <div class="timeline-content">
+                                <div>
+                                    <div class="timeline-title">Stock Out</div>
+                                    <div class="timeline-subtitle">Keyboard</div>
+                                </div>
+                                <div style="text-align:right">
+                                    <div class="timeline-amount" style="color:#1a1e29">-10</div>
+                                    <div class="timeline-subtitle">15 mins ago</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-icon bg-light-blue"><i data-lucide="arrow-right-left" style="width:16px;height:16px"></i></div>
+                            <div class="timeline-content">
+                                <div>
+                                    <div class="timeline-title">Transfer</div>
+                                    <div class="timeline-subtitle">Warehouse A &rarr; Warehouse B</div>
+                                </div>
+                                <div style="text-align:right">
+                                    <div class="timeline-amount" style="color:#1a1e29">30 units</div>
+                                    <div class="timeline-subtitle">1 hour ago</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-icon bg-light-orange"><i data-lucide="edit-2" style="width:16px;height:16px"></i></div>
+                            <div class="timeline-content">
+                                <div>
+                                    <div class="timeline-title">Adjustment</div>
+                                    <div class="timeline-subtitle">Office Chair</div>
+                                </div>
+                                <div style="text-align:right">
+                                    <div class="timeline-amount" style="color:#1a1e29">-2</div>
+                                    <div class="timeline-subtitle">3 hours ago</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-icon bg-light-green"><i data-lucide="arrow-up" style="width:16px;height:16px"></i></div>
+                            <div class="timeline-content">
+                                <div>
+                                    <div class="timeline-title">Stock In</div>
+                                    <div class="timeline-subtitle">Laptop</div>
+                                </div>
+                                <div style="text-align:right">
+                                    <div class="timeline-amount" style="color:#1a1e29">+10</div>
+                                    <div class="timeline-subtitle">5 hours ago</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Inventory Heatmap -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Inventory Heatmap</h3>
+                        <div class="dropdown-select heatmap-dropdown-btn" style="position:relative; cursor:pointer;">
+                            <span>All Warehouses</span>
+                            <i data-lucide="chevron-down"></i>
+                            <div class="dropdown-menu heatmap-dropdown" style="position:absolute; right:0; top:100%; min-width:160px; z-index:100;">
+                                <div class="dropdown-item" style="cursor:pointer;">All Warehouses</div>
+                                <div class="dropdown-item" style="cursor:pointer;">Main Warehouse</div>
+                                <div class="dropdown-item" style="cursor:pointer;">Warehouse B</div>
+                                <div class="dropdown-item" style="cursor:pointer;">Warehouse C</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="heatmap-grid">
+                        <div class="heatmap-row hm-header">
+                            <div class="heatmap-label"></div>
+                            <div class="heatmap-cell hm-header" style="display:flex;align-items:center;justify-content:center">W-A</div>
+                            <div class="heatmap-cell hm-header" style="display:flex;align-items:center;justify-content:center">W-B</div>
+                            <div class="heatmap-cell hm-header" style="display:flex;align-items:center;justify-content:center">W-C</div>
+                            <div class="heatmap-cell hm-header" style="display:flex;align-items:center;justify-content:center">W-D</div>
+                        </div>
+                        <div class="heatmap-row">
+                            <div class="heatmap-label">A1</div>
+                            <div class="heatmap-cell hm-green"></div>
+                            <div class="heatmap-cell hm-green"></div>
+                            <div class="heatmap-cell hm-yellow"></div>
+                            <div class="heatmap-cell hm-red"></div>
+                        </div>
+                        <div class="heatmap-row">
+                            <div class="heatmap-label">A2</div>
+                            <div class="heatmap-cell hm-green"></div>
+                            <div class="heatmap-cell hm-yellow"></div>
+                            <div class="heatmap-cell hm-green"></div>
+                            <div class="heatmap-cell hm-yellow"></div>
+                        </div>
+                        <div class="heatmap-row">
+                            <div class="heatmap-label">A3</div>
+                            <div class="heatmap-cell hm-red"></div>
+                            <div class="heatmap-cell hm-yellow"></div>
+                            <div class="heatmap-cell hm-green"></div>
+                            <div class="heatmap-cell hm-yellow"></div>
+                        </div>
+                        <div class="heatmap-row">
+                            <div class="heatmap-label">A4</div>
+                            <div class="heatmap-cell hm-green"></div>
+                            <div class="heatmap-cell hm-green"></div>
+                            <div class="heatmap-cell hm-yellow"></div>
+                            <div class="heatmap-cell hm-green"></div>
+                        </div>
+                        <div class="heatmap-row">
+                            <div class="heatmap-label">A5</div>
+                            <div class="heatmap-cell hm-green"></div>
+                            <div class="heatmap-cell hm-green"></div>
+                            <div class="heatmap-cell hm-yellow"></div>
+                            <div class="heatmap-cell hm-green"></div>
+                        </div>
+                    </div>
+                    <div class="heatmap-legend">
+                        <div class="hm-legend-item"><div class="hm-legend-dot hm-dot-green"></div> High (70-100%)</div>
+                        <div class="hm-legend-item"><div class="hm-legend-dot hm-dot-yellow"></div> Medium (30-70%)</div>
+                        <div class="hm-legend-item"><div class="hm-legend-dot hm-dot-red"></div> Low (0-30%)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BOTTOM ROW -->
+            <div style="margin-top: 24px;">
+                <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 16px;">Today's Activity</h3>
+                <div class="bottom-stats">
+                    <div class="card bottom-card" style="justify-content: flex-start; gap: 16px;">
+                        <div class="bc-icon bg-light-green"><i data-lucide="arrow-up"></i></div>
+                        <div class="bc-left">
+                            <span class="bc-title">Stock Added</span>
+                            <div class="bc-value">
+                                145
+                            </div>
+                            <div class="bc-trend text-green" style="margin-top:2px"><i data-lucide="arrow-up" style="width:12px;height:12px"></i> 12.5%</div>
+                        </div>
+                    </div>
+                    
+                    <div class="card bottom-card" style="justify-content: flex-start; gap: 16px;">
+                        <div class="bc-icon bg-light-red"><i data-lucide="arrow-down"></i></div>
+                        <div class="bc-left">
+                            <span class="bc-title">Stock Removed</span>
+                            <div class="bc-value">
+                                78
+                            </div>
+                            <div class="bc-trend text-red" style="margin-top:2px"><i data-lucide="arrow-down" style="width:12px;height:12px"></i> 5.3%</div>
+                        </div>
+                    </div>
+
+                    <div class="card bottom-card" style="justify-content: flex-start; gap: 16px;">
+                        <div class="bc-icon bg-light-blue"><i data-lucide="arrow-right-left"></i></div>
+                        <div class="bc-left">
+                            <span class="bc-title">Transfers</span>
+                            <div class="bc-value">
+                                24
+                            </div>
+                            <div class="bc-trend text-green" style="margin-top:2px"><i data-lucide="arrow-up" style="width:12px;height:12px"></i> 8.2%</div>
+                        </div>
+                    </div>
+
+                    <div class="card bottom-card" style="justify-content: flex-start; gap: 16px;">
+                        <div class="bc-icon bg-light-orange"><i data-lucide="edit-2"></i></div>
+                        <div class="bc-left">
+                            <span class="bc-title">Adjustments</span>
+                            <div class="bc-value">
+                                12
+                            </div>
+                            <div class="bc-trend text-red" style="margin-top:2px"><i data-lucide="arrow-down" style="width:12px;height:12px"></i> 2.1%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ADD/EDIT MODAL -->
+    <div class="modal" id="productModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Stock Entry</h3>
+                <button class="close-btn" id="closeModal"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="productForm">
+                    <div class="form-group full-width">
+                        <label>Item Image Upload</label>
+                        <div class="image-upload-box" style="border: 2px dashed #E2E8F0; padding: 20px; text-align: center; border-radius: 12px; margin-top: 8px;">
+                            <i data-lucide="upload-cloud"></i>
+                            <p style="margin-top: 8px; font-size: 13px; color: #64748B;">Click to upload or drag and drop</p>
+                            <input type="file" id="pImage" accept="image/*" style="display: none;">
+                        </div>
+                    </div>
+                    <div class="form-row" style="display: flex; gap: 16px; margin-top: 16px;">
+                        <div class="form-group" style="flex: 1;">
+                            <label style="display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px;">Item Name</label>
+                            <input type="text" id="pName" placeholder="Enter item name" required style="width: 100%; padding: 10px; border: 1px solid #E2E8F0; border-radius: 8px;">
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label style="display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px;">SKU</label>
+                            <input type="text" id="pSku" placeholder="Enter SKU" required style="width: 100%; padding: 10px; border: 1px solid #E2E8F0; border-radius: 8px;">
+                        </div>
+                    </div>
+                    <div class="form-row" style="display: flex; gap: 16px; margin-top: 16px;">
+                        <div class="form-group" style="flex: 1;">
+                            <label style="display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px;">Available Quantity</label>
+                            <input type="number" id="pQuantity" min="0" placeholder="0" required style="width: 100%; padding: 10px; border: 1px solid #E2E8F0; border-radius: 8px;">
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label style="display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px;">Status</label>
+                            <select id="pStatus" required style="width: 100%; padding: 10px; border: 1px solid #E2E8F0; border-radius: 8px; background: white;">
+                                <option value="Active">Active</option>
+                                <option value="Inactive">Inactive</option>
+                                <!-- Stock availability auto-computed by backend -->
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row" style="display: flex; gap: 16px; margin-top: 16px;">
+                        <div class="form-group" style="flex: 1;">
+                            <label style="display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px;">Warehouse</label>
+                            <select id="pWarehouse" style="width: 100%; padding: 10px; border: 1px solid #E2E8F0; border-radius: 8px; background: white;">
+                                <option value="Main Warehouse">Main Warehouse</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label style="display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px;">Category</label>
+                            <input type="text" id="pCategory" placeholder="General" value="General" style="width: 100%; padding: 10px; border: 1px solid #E2E8F0; border-radius: 8px;">
+                        </div>
+                    </div>
+                    <div class="form-row" style="display: flex; gap: 16px; margin-top: 16px;">
+                        <div class="form-group" style="flex: 1;">
+                            <label style="display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px;">Reserved</label>
+                            <input type="number" id="pReserved" min="0" value="0" placeholder="0" style="width: 100%; padding: 10px; border: 1px solid #E2E8F0; border-radius: 8px;">
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label style="display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px;">Damaged</label>
+                            <input type="number" id="pDamaged" min="0" value="0" placeholder="0" style="width: 100%; padding: 10px; border: 1px solid #E2E8F0; border-radius: 8px;">
+                        </div>
+                    </div>
+                    <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; padding-top: 16px; border-top: 1px solid #F1F5F9;">
+                        <button type="button" class="btn btn-secondary" id="cancelModal" style="padding: 10px 20px; border: 1px solid #E2E8F0; border-radius: 8px; background: white; cursor: pointer;">Cancel</button>
+                        <button type="submit" class="btn btn-primary" style="padding: 10px 20px; background: #6C63FF; color: white; border: none; border-radius: 8px; cursor: pointer;">Save Entry</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- VIEW SIDE PANEL -->
+    <div class="side-panel" id="viewPanel">
+        <div class="panel-header">
+            <h3>Inventory Details</h3>
+            <button class="close-btn" id="closePanel" style="background:transparent; border:none; cursor:pointer;"><i data-lucide="x"></i></button>
+        </div>
+        <div class="panel-body" id="panelBody">
+            <!-- Content filled by JS -->
+        </div>
+    </div>
+    
+    <div class="panel-overlay" id="panelOverlay"></div>
+
+    <script src="/js/inventory.js?v=5"></script>
+</body>
+</html>

@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="/js/runtime-config.js?v=1"></script>
+    <script src="/js/api-config.js?v=1"></script>
+    <title>Notifications - Quantix Inventory</title>
+
+    <!-- DNS Prefetch & Preconnect for Fast Loading -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://unpkg.com">
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="/css/sidebar.css">
+    <link rel="stylesheet" href="/css/notifications.css?v=101">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="/css/header.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- FIXED SIDEBAR -->
+        <div id="sidebar-container"></div>
+        <script src="/js/sidebar-loader.js?v=103"></script>
+
+        <!-- MAIN NOTIFICATIONS WRAPPER -->
+        <main class="notifications-page-wrapper">
+            <!-- 1. SINGLE TOP HEADER -->
+            <!-- STANDARDIZED HEADER -->
+            <header class="top-header">
+                <div class="header-titles">
+                    <h2>Notifications</h2>
+                    <p>Stay updated with important alerts and system notifications.</p>
+                </div>
+                <div class="header-actions">
+                    <div class="header-search">
+                        <span class="search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+                        <input type="text" id="notifSearchInput" placeholder="Search notifications...">
+                    <button type="button" id="clearSearchBtn" class="clear-search-btn" title="Clear search" style="display:none;">&times;</button>
+                    </div>
+                    <div class="dropdown-menu-wrapper">
+                    <button class="icon-btn outline" id="headerFilterBtn" title="Filter by Priority">
+                        <i class="fa-solid fa-filter"></i>
+                    </button>
+                    <div class="custom-dropdown-box" id="headerFilterDropdown">
+                        <div class="custom-dropdown-title">Filter by Priority</div>
+                        <div class="custom-dropdown-item active" data-priority="all"><i data-lucide="layers"></i> All Priorities</div>
+                        <div class="custom-dropdown-item" data-priority="high"><i data-lucide="alert-triangle" style="color:#EF4444;"></i> High Priority</div>
+                        <div class="custom-dropdown-item" data-priority="medium"><i data-lucide="clock" style="color:#F97316;"></i> Medium Priority</div>
+                        <div class="custom-dropdown-item" data-priority="info"><i data-lucide="info" style="color:#3B82F6;"></i> Info Only</div>
+                        <div class="custom-dropdown-item" data-priority="low"><i data-lucide="check-circle" style="color:#10B981;"></i> Low Priority</div>
+                        <div class="custom-dropdown-divider"></div>
+                        <div class="custom-dropdown-reset" id="resetNotifFilterBtn"><i data-lucide="rotate-ccw"></i> Reset Filter</div>
+                    </div>
+                </div>
+                    <button class="icon-btn outline" id="downloadBtn" title="Download"><i class="fa-solid fa-download"></i></button>
+                    <button class="icon-btn outline" id="themeToggleBtn" title="Toggle Theme">
+                        <i data-lucide="sun" id="themeIcon"></i>
+                    </button>
+                    <div class="notification-wrapper">
+                        <button class="icon-btn outline" id="notifBtn" title="Notifications">
+                            <i data-lucide="bell"></i>
+                            <span class="notif-badge" id="headerNotifBadge" style="display: none;">0</span>
+                        </button>
+                        <div class="dropdown-menu notif-dropdown" id="notifDropdown">
+                            <div class="dropdown-header">
+                                <span>Notifications</span>
+                                <button type="button" class="mark-all-read-link" id="headerMarkAllRead">Mark all as read</button>
+                            </div>
+                            <div class="notif-list-container" id="headerNotifList"></div>
+                            <div class="dropdown-footer">
+                                <a href="notifications.html" class="view-all-notif-link">View All Notifications</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="profile-wrapper">
+                        <button class="profile-btn" id="profileBtn">
+                            <div class="profile-avatar"><i class="fa-solid fa-user"></i></div>
+                            <span>Admin</span>
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </button>
+                        <div class="dropdown-menu profile-dropdown" id="profileDropdown">
+                            <div class="dropdown-item"><i class="fa-regular fa-user"></i> My Profile</div>
+                            <a href="settings.html" class="dropdown-item"><i class="fa-solid fa-gear"></i> Settings</a>
+                            <div class="dropdown-divider"></div>
+                            <a href="login.html" class="dropdown-item text-danger"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- 2. SUBBAR / TOOLBAR (TABS + ACTIONS) -->
+            <section class="notifications-subbar">
+                <!-- Filter Tabs Group -->
+                <div class="notifications-tabs-group">
+                    <button class="notif-tab-btn active" data-tab="all">
+                        <span>All</span>
+                        <span class="notif-pill-badge" id="pillCountAll">12</span>
+                    </button>
+                    <button class="notif-tab-btn" data-tab="alerts">
+                        <span>Alerts</span>
+                        <span class="notif-pill-badge" id="pillCountAlerts">6</span>
+                    </button>
+                    <button class="notif-tab-btn" data-tab="info">
+                        <span>Info</span>
+                        <span class="notif-pill-badge" id="pillCountInfo">4</span>
+                    </button>
+                    <button class="notif-tab-btn" data-tab="activities">
+                        <span>Activities</span>
+                        <span class="notif-pill-badge" id="pillCountActivities">2</span>
+                    </button>
+                </div>
+
+                <!-- Right Subbar Actions -->
+                <div class="notifications-actions-group">
+                    <button type="button" class="subbar-text-action" id="markAllReadBtn">Mark all as read</button>
+                    <button type="button" class="subbar-icon-action" id="clearAllNotifsBtn" title="Clear all notifications">
+                        <i data-lucide="trash-2"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- 3. MAIN NOTIFICATIONS GRID (LEFT: LIST; RIGHT: SUMMARY & ACTIONS) -->
+            <div class="notifications-main-grid">
+                <!-- LEFT COLUMN: NOTIFICATIONS LIST (~70%) -->
+                <div class="notifications-left-card">
+                    <div class="notif-card-header">
+                        <h2 class="notif-card-title" id="notifListTitle">Notifications (12)</h2>
+                        <div class="notif-unread-status" id="unreadStatusIndicator">
+                            <span class="unread-dot"></span>
+                            <span id="unreadStatusText">12 unread</span>
+                        </div>
+                    </div>
+
+                    <!-- NOTIFICATIONS LIST CONTAINER -->
+                    <div class="notifications-list" id="notificationsList">
+                        <!-- Items rendered dynamically by JS for interactivity -->
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN: SUMMARY, ACTIONS & BANNER (~30%) -->
+                <aside class="notifications-right-column">
+                    <!-- CARD 1: NOTIFICATION SUMMARY -->
+                    <div class="side-card summary-card">
+                        <h3 class="side-card-title">Notification Summary</h3>
+                        <div class="summary-stat-grid">
+                            <!-- Tile 1: Total Notifications -->
+                            <div class="summary-tile red-tile" data-filter="all">
+                                <div class="tile-icon-box">
+                                    <i data-lucide="bell"></i>
+                                </div>
+                                <div class="tile-number" id="sumTotalCount">12</div>
+                                <div class="tile-label">Total Notifications</div>
+                            </div>
+
+                            <!-- Tile 2: Alerts -->
+                            <div class="summary-tile red-tile" data-filter="alerts">
+                                <div class="tile-icon-box">
+                                    <i data-lucide="alert-triangle"></i>
+                                </div>
+                                <div class="tile-number" id="sumAlertsCount">6</div>
+                                <div class="tile-label">Alerts</div>
+                            </div>
+
+                            <!-- Tile 3: Info -->
+                            <div class="summary-tile blue-tile" data-filter="info">
+                                <div class="tile-icon-box">
+                                    <i data-lucide="info"></i>
+                                </div>
+                                <div class="tile-number" id="sumInfoCount">4</div>
+                                <div class="tile-label">Info</div>
+                            </div>
+
+                            <!-- Tile 4: Activities -->
+                            <div class="summary-tile green-tile" data-filter="activities">
+                                <div class="tile-icon-box">
+                                    <i data-lucide="check-circle"></i>
+                                </div>
+                                <div class="tile-number" id="sumActivitiesCount">2</div>
+                                <div class="tile-label">Activities</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CARD 2: QUICK ACTIONS -->
+                    <div class="side-card quick-actions-card">
+                        <h3 class="side-card-title">Quick Actions</h3>
+                        <div class="quick-actions-list">
+                            <div class="quick-action-item" id="quickMarkRead">
+                                <div class="quick-action-left">
+                                    <i data-lucide="eye"></i>
+                                    <span>Mark all as read</span>
+                                </div>
+                                <i data-lucide="chevron-right" class="quick-action-arrow"></i>
+                            </div>
+
+                            <div class="quick-action-item" id="quickClearAll">
+                                <div class="quick-action-left">
+                                    <i data-lucide="trash-2"></i>
+                                    <span>Clear all notifications</span>
+                                </div>
+                                <i data-lucide="chevron-right" class="quick-action-arrow"></i>
+                            </div>
+
+                            <div class="quick-action-item" id="quickSettings">
+                                <div class="quick-action-left">
+                                    <i data-lucide="settings"></i>
+                                    <span>Notification settings</span>
+                                </div>
+                                <i data-lucide="chevron-right" class="quick-action-arrow"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CARD 3: STAY UPDATED BANNER -->
+                    <div class="stay-updated-card">
+                        <div class="stay-updated-top">
+                            <div class="stay-updated-icon-box">
+                                <i data-lucide="bell"></i>
+                            </div>
+                            <div class="stay-updated-content">
+                                <h4>Stay Updated</h4>
+                                <p>Get real-time alerts about your inventory, orders and more.</p>
+                            </div>
+                        </div>
+
+                        <!-- Graphical Bell Illustration Vector -->
+                        <div class="stay-updated-graphic">
+                            <svg viewBox="0 0 160 80" class="bell-art-svg" preserveAspectRatio="xMidYMid meet">
+                                <defs>
+                                    <linearGradient id="cloudGrad" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#EFF6FF" stop-opacity="0.8"/>
+                                        <stop offset="100%" stop-color="#DBEAFE" stop-opacity="0.3"/>
+                                    </linearGradient>
+                                    <linearGradient id="bellGrad" x1="0" y1="0" x2="1" y2="1">
+                                        <stop offset="0%" stop-color="#4F46E5"/>
+                                        <stop offset="100%" stop-color="#3B82F6"/>
+                                    </linearGradient>
+                                </defs>
+                                <!-- Cloud / Wave Base -->
+                                <path d="M 10,70 Q 30,50 60,65 T 110,60 T 150,70 L 160,80 L 0,80 Z" fill="url(#cloudGrad)" />
+                                <!-- Stars / Rings -->
+                                <circle cx="35" cy="30" r="2.5" fill="#C7D2FE" />
+                                <circle cx="125" cy="25" r="3" fill="#A5B4FC" />
+                                <circle cx="140" cy="45" r="2" fill="#E0E7FF" />
+                                <path d="M 45,20 Q 50,15 55,20" stroke="#C7D2FE" stroke-width="2" stroke-linecap="round" fill="none" />
+                                <path d="M 105,18 Q 110,13 115,18" stroke="#A5B4FC" stroke-width="2" stroke-linecap="round" fill="none" />
+                                <!-- Vibrant Center Bell -->
+                                <g transform="translate(68, 14)">
+                                    <path d="M 12,0 C 10,0 9,2 9,4 L 9,6 C 4,8 1,14 1,22 L 1,28 L -2,32 L 26,32 L 23,28 L 23,22 C 23,14 20,8 15,6 L 15,4 C 15,2 14,0 12,0 Z" fill="url(#bellGrad)" />
+                                    <circle cx="12" cy="36" r="3.5" fill="#F59E0B" />
+                                    <!-- Sound Wave Left -->
+                                    <path d="M -5,16 Q -10,22 -5,28" stroke="#3B82F6" stroke-width="2" stroke-linecap="round" fill="none" />
+                                    <!-- Sound Wave Right -->
+                                    <path d="M 29,16 Q 34,22 29,28" stroke="#3B82F6" stroke-width="2" stroke-linecap="round" fill="none" />
+                                </g>
+                            </svg>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </main>
+    </div>
+
+    <!-- 4. MODALS & DRAWERS -->
+    <!-- Notification Details Modal -->
+    <div class="modal-backdrop" id="notifDetailModal">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <div class="modal-title-wrap">
+                    <div class="modal-type-icon" id="modalTypeIcon">
+                        <i data-lucide="bell"></i>
+                    </div>
+                    <div>
+                        <h3 class="modal-title" id="modalTitle">Notification Details</h3>
+                        <span class="modal-subtitle" id="modalTime">2 hours ago</span>
+                    </div>
+                </div>
+                <button type="button" class="modal-close-btn" id="closeDetailModalBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-info-row">
+                    <span class="modal-info-label">Category</span>
+                    <span class="modal-info-value" id="modalCategory">Alert</span>
+                </div>
+                <div class="modal-info-row">
+                    <span class="modal-info-label">Priority Level</span>
+                    <span class="modal-badge-priority" id="modalPriority">High</span>
+                </div>
+                <div class="modal-description-box" id="modalDescription">
+                    Product "Laptop Pro" is running low. Current stock: 5 units (threshold: 10).
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-modal-secondary" id="modalDeleteBtn"><i data-lucide="trash-2"></i> Delete</button>
+                <button type="button" class="btn-modal-primary" id="modalActionBtn">Take Action &rarr;</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Settings Modal -->
+    <div class="modal-backdrop" id="notifSettingsModal">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <div class="modal-title-wrap">
+                    <div class="modal-type-icon purple">
+                        <i data-lucide="settings"></i>
+                    </div>
+                    <div>
+                        <h3 class="modal-title">Notification Settings</h3>
+                        <span class="modal-subtitle">Configure alerts & real-time delivery</span>
+                    </div>
+                </div>
+                <button type="button" class="modal-close-btn" id="closeSettingsModalBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-toggle-row">
+                    <div class="toggle-text-wrap">
+                        <span class="toggle-title">Low Stock Alerts</span>
+                        <span class="toggle-desc">Trigger notification when items hit reorder threshold</span>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="settingLowStock" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="settings-toggle-row">
+                    <div class="toggle-text-wrap">
+                        <span class="toggle-title">Expiring Products Warning</span>
+                        <span class="toggle-desc">Notify 7 days before inventory batch expiry</span>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="settingExpiry" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="settings-toggle-row">
+                    <div class="toggle-text-wrap">
+                        <span class="toggle-title">Purchase Order Updates</span>
+                        <span class="toggle-desc">Alerts for order confirmations and supplier delays</span>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="settingOrders" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="settings-toggle-row">
+                    <div class="toggle-text-wrap">
+                        <span class="toggle-title">Email Digest</span>
+                        <span class="toggle-desc">Receive daily summary of pending alerts</span>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="settingEmail" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-modal-secondary" id="cancelSettingsBtn">Cancel</button>
+                <button type="button" class="btn-modal-primary" id="saveSettingsBtn">Save Preferences</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="notifToast" class="notif-toast"></div>
+
+    <!-- Notifications Interactive Engine -->
+    <script src="/js/notifications.js?v=101" defer></script>
+</body>
+</html>

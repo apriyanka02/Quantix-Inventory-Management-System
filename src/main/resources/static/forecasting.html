@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="/js/runtime-config.js?v=1"></script>
+    <script src="/js/api-config.js?v=1"></script>
+    <title>Forecasting - Quantix Inventory</title>
+
+    <!-- DNS Prefetch & Preconnect for Fast Resource Loading -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://unpkg.com">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="/css/sidebar.css">
+    <link rel="stylesheet" href="/css/forecasting.css?v=201">
+
+    <!-- Lucide Icons & Chart.js -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/css/header.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- FIXED SIDEBAR -->
+        <div id="sidebar-container"></div>
+        <script src="/js/sidebar-loader.js?v=103"></script>
+
+        <!-- MAIN FORECASTING CONTENT -->
+        <main class="forecasting-page-wrapper">
+            <!-- 1. SINGLE TOP HEADER -->
+            <!-- STANDARDIZED HEADER -->
+            <header class="top-header">
+                <div class="header-titles">
+                    <h2>Forecasting</h2>
+                    <p>AI-powered demand prediction and smart restock suggestions.</p>
+                </div>
+                <div class="header-actions">
+                    <div class="header-search">
+                        <span class="search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+                        <input type="text" id="forecastSearchInput" placeholder="Search products, categories, or keywords...">
+                    <button type="button" id="clearSearchBtn" class="clear-search-btn" title="Clear search" style="display:none;">&times;</button>
+                    </div>
+                    <div class="dropdown-menu-wrapper">
+                    <button class="icon-btn outline" id="headerFilterBtn" title="Filter by Category">
+                        <i class="fa-solid fa-filter"></i>
+                    </button>
+                    <div class="custom-dropdown-box" id="forecastFilterDropdown">
+                        <div class="custom-dropdown-title">Filter by Category</div>
+                        <div class="custom-dropdown-item active" data-cat="all"><i data-lucide="layers"></i> All Categories</div>
+                        <!-- Categories populated dynamically from /api/forecasting -->
+                        <div class="custom-dropdown-divider"></div>
+                        <div class="custom-dropdown-reset" id="resetForecastFilterBtn"><i data-lucide="rotate-ccw"></i> Reset Filter</div>
+                    </div>
+                </div>
+                    <button class="icon-btn outline" id="forecastDownloadBtn" title="Download Report"><i class="fa-solid fa-download"></i></button>
+                    <button class="icon-btn outline" id="themeToggleBtn" title="Toggle Theme">
+                        <i data-lucide="sun" id="themeIcon"></i>
+                    </button>
+                    <div class="notification-wrapper">
+                        <button class="icon-btn outline" id="notifBtn" title="Notifications">
+                            <i data-lucide="bell"></i>
+                            <span class="notif-badge" id="headerNotifBadge" style="display: none;">0</span>
+                        </button>
+                        <div class="dropdown-menu notif-dropdown" id="notifDropdown">
+                            <div class="dropdown-header">
+                                <span>Notifications</span>
+                                <button type="button" class="mark-all-read-link" id="headerMarkAllRead">Mark all as read</button>
+                            </div>
+                            <div class="notif-list-container" id="headerNotifList"></div>
+                            <div class="dropdown-footer">
+                                <a href="notifications.html" class="view-all-notif-link">View All Notifications</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="profile-wrapper">
+                        <button class="profile-btn" id="profileBtn">
+                            <div class="profile-avatar"><i class="fa-solid fa-user"></i></div>
+                            <span>Admin</span>
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </button>
+                        <div class="dropdown-menu profile-dropdown" id="profileDropdown">
+                            <div class="dropdown-item"><i class="fa-regular fa-user"></i> My Profile</div>
+                            <a href="settings.html" class="dropdown-item"><i class="fa-solid fa-gear"></i> Settings</a>
+                            <div class="dropdown-divider"></div>
+                            <a href="login.html" class="dropdown-item text-danger"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- 2. SUBBAR / TOOLBAR (TABS + DATE PICKER) -->
+            <section class="forecasting-subbar">
+                <!-- Navigation Tabs Group -->
+                <div class="forecasting-tabs-group">
+                    <button class="forecast-tab-btn active" data-tab="demand">
+                        <i data-lucide="trending-up"></i>
+                        <span>Demand Forecast</span>
+                    </button>
+                    <button class="forecast-tab-btn" data-tab="restock">
+                        <i data-lucide="package"></i>
+                        <span>Restock Recommendations</span>
+                    </button>
+                    <button class="forecast-tab-btn" data-tab="trends">
+                        <i data-lucide="line-chart"></i>
+                        <span>Stock Trends</span>
+                    </button>
+                    <button class="forecast-tab-btn" data-tab="seasonal">
+                        <i data-lucide="calendar"></i>
+                        <span>Seasonal Insights</span>
+                    </button>
+                </div>
+
+                <!-- Controls Group -->
+                <div class="forecasting-controls-group">
+                    <div class="dropdown-menu-wrapper">
+                        <div class="date-range-pill" id="dateRangeBtn">
+                            <i data-lucide="calendar"></i>
+                            <span id="dateRangeText">01 Oct 2026 &ndash; 31 Dec 2026</span>
+                            <i data-lucide="chevron-down" style="width:13px; height:13px; margin-left:4px;"></i>
+                        </div>
+                        <div class="date-picker-modal" id="dateRangeModal">
+                            <div class="date-modal-header">Select Forecast Horizon</div>
+                            <button class="date-preset-btn active" data-preset="current_q" data-range="01 Oct 2026 - 31 Dec 2026">Current Quarter (Q4 2026)</button>
+                            <button class="date-preset-btn" data-preset="next_q" data-range="01 Jan 2027 - 31 Mar 2027">Next Quarter (Q1 2027)</button>
+                            <button class="date-preset-btn" data-preset="next_30" data-range="Next 30 Days">Next 30 Days</button>
+                            <button class="date-preset-btn" data-preset="next_6m" data-range="Next 6 Months">Next 6 Months</button>
+                            <button class="date-preset-btn" data-preset="full_year" data-range="Full Year 2026">Full Year 2026</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. UNIFIED 2-COLUMN DASHBOARD GRID -->
+            <div class="forecasting-dashboard-layout">
+                <!-- LEFT MAIN COLUMN (~77%) -->
+                <div class="forecasting-left-column">
+                    <!-- ROW 1: 4 KPI CARDS -->
+                    <div class="forecast-kpi-grid">
+                        <!-- Card 1: Total Predicted Demand -->
+                        <div class="kpi-stat-card">
+                            <div class="kpi-card-header">
+                                <div class="kpi-card-icon-box purple">
+                                    <i data-lucide="trending-up"></i>
+                                </div>
+                                <div class="kpi-card-details">
+                                    <span class="kpi-card-title">Total Predicted Demand</span>
+                                    <div class="kpi-card-value" id="kpiPredictedDemand">2,845 units</div>
+                                    <div class="kpi-card-trend">
+                                        <span class="trend-pill-green" id="kpiDemandTrend">Up 12.6%</span>
+                                        <span class="trend-period-text">vs. previous period</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="kpi-card-sparkline">
+                                <svg viewBox="0 0 200 36" preserveAspectRatio="none">
+                                    <defs>
+                                        <linearGradient id="purpleWaveGrad" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.25"/>
+                                            <stop offset="100%" stop-color="#8B5CF6" stop-opacity="0.0"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <path d="M 0,28 Q 30,24 60,26 T 120,18 T 165,22 T 200,10 L 200,36 L 0,36 Z" fill="url(#purpleWaveGrad)" />
+                                    <path d="M 0,28 Q 30,24 60,26 T 120,18 T 165,22 T 200,10" fill="none" stroke="#8B5CF6" stroke-width="2.3" stroke-linecap="round" />
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- Card 2: Recommended Restock -->
+                        <div class="kpi-stat-card">
+                            <div class="kpi-card-header">
+                                <div class="kpi-card-icon-box green">
+                                    <i data-lucide="package"></i>
+                                </div>
+                                <div class="kpi-card-details">
+                                    <span class="kpi-card-title">Recommended Restock</span>
+                                    <div class="kpi-card-value" id="kpiRecommendedRestock">1,230 units</div>
+                                    <div class="kpi-card-trend">
+                                        <span class="trend-pill-green" id="kpiRestockTrend">Up 18.4%</span>
+                                        <span class="trend-period-text">vs. previous period</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="kpi-card-sparkline">
+                                <svg viewBox="0 0 200 36" preserveAspectRatio="none">
+                                    <defs>
+                                        <linearGradient id="greenWaveGrad" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#10B981" stop-opacity="0.25"/>
+                                            <stop offset="100%" stop-color="#10B981" stop-opacity="0.0"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <path d="M 0,29 Q 30,26 60,22 T 110,16 T 160,20 T 200,8 L 200,36 L 0,36 Z" fill="url(#greenWaveGrad)" />
+                                    <path d="M 0,29 Q 30,26 60,22 T 110,16 T 160,20 T 200,8" fill="none" stroke="#10B981" stroke-width="2.3" stroke-linecap="round" />
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- Card 3: High Demand Products -->
+                        <div class="kpi-stat-card">
+                            <div class="kpi-card-header">
+                                <div class="kpi-card-icon-box orange">
+                                    <i data-lucide="clock"></i>
+                                </div>
+                                <div class="kpi-card-details">
+                                    <span class="kpi-card-title">High Demand Products</span>
+                                    <div class="kpi-card-value" id="kpiHighDemand">8 products</div>
+                                    <div class="kpi-card-trend">
+                                        <span class="trend-pill-green" id="kpiHighDemandTrend">Up 33.3%</span>
+                                        <span class="trend-period-text">vs. previous period</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="kpi-card-sparkline">
+                                <svg viewBox="0 0 200 36" preserveAspectRatio="none">
+                                    <defs>
+                                        <linearGradient id="orangeWaveGrad" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#F97316" stop-opacity="0.25"/>
+                                            <stop offset="100%" stop-color="#F97316" stop-opacity="0.0"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <path d="M 0,30 Q 25,26 55,28 T 110,18 T 160,22 T 200,10 L 200,36 L 0,36 Z" fill="url(#orangeWaveGrad)" />
+                                    <path d="M 0,30 Q 25,26 55,28 T 110,18 T 160,22 T 200,10" fill="none" stroke="#F97316" stroke-width="2.3" stroke-linecap="round" />
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- Card 4: Potential Stock Risk -->
+                        <div class="kpi-stat-card">
+                            <div class="kpi-card-header">
+                                <div class="kpi-card-icon-box red">
+                                    <i data-lucide="alert-triangle"></i>
+                                </div>
+                                <div class="kpi-card-details">
+                                    <span class="kpi-card-title">Potential Stock Risk</span>
+                                    <div class="kpi-card-value" id="kpiStockRisk">5 products</div>
+                                    <div class="kpi-card-trend">
+                                        <span class="trend-pill-red" id="kpiStockRiskTrend">Up 16.7%</span>
+                                        <span class="trend-period-text">vs. previous period</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="kpi-card-sparkline">
+                                <svg viewBox="0 0 200 36" preserveAspectRatio="none">
+                                    <defs>
+                                        <linearGradient id="redWaveGrad" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#EF4444" stop-opacity="0.25"/>
+                                            <stop offset="100%" stop-color="#EF4444" stop-opacity="0.0"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <path d="M 0,28 Q 30,30 65,24 T 120,22 T 165,18 T 200,12 L 200,36 L 0,36 Z" fill="url(#redWaveGrad)" />
+                                    <path d="M 0,28 Q 30,30 65,24 T 120,22 T 165,18 T 200,12" fill="none" stroke="#EF4444" stroke-width="2.3" stroke-linecap="round" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ROW 2: 2 CHARTS -->
+                    <div class="forecast-charts-grid">
+                        <!-- Demand Forecast Overview Line Chart -->
+                        <div class="report-card-container demand-chart-card">
+                            <div class="report-card-header">
+                                <div class="report-card-title-group">
+                                    <i data-lucide="trending-up"></i>
+                                    <h3>Demand Forecast Overview</h3>
+                                </div>
+                                <div class="forecast-legend-group">
+                                    <div class="legend-indicator">
+                                        <span class="legend-dot-circle blue"></span>
+                                        <span>Historical Demand</span>
+                                    </div>
+                                    <div class="legend-indicator">
+                                        <span class="legend-diamond purple"></span>
+                                        <span>Forecasted Demand</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Canvas Wrapper with Forecast Period Overlay Badge -->
+                            <div class="chart-canvas-wrapper" style="position: relative;">
+                                <div class="forecast-period-indicator">
+                                    <span>Forecast Period</span>
+                                </div>
+                                <canvas id="demandForecastOverviewChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Forecast by Category Donut Chart -->
+                        <div class="report-card-container category-chart-card">
+                            <div class="report-card-header">
+                                <div class="report-card-title-group">
+                                    <i data-lucide="pie-chart"></i>
+                                    <h3>Forecast by Category</h3>
+                                </div>
+                            </div>
+                            <div class="category-chart-layout">
+                                <div class="donut-canvas-container">
+                                    <canvas id="categoryForecastDonutChart"></canvas>
+                                    <div class="donut-center-info">
+                                        <div class="donut-center-amount" id="categoryTotalAmount">2,845</div>
+                                        <div class="donut-center-subtitle">Total Units</div>
+                                    </div>
+                                </div>
+                                <div class="category-legend-list">
+                                    <div class="category-legend-row">
+                                        <div class="category-name-group">
+                                            <span class="category-color-dot" style="background: #4F46E5;"></span>
+                                            <span>Electronics</span>
+                                        </div>
+                                        <span class="category-percentage-val">32.8%</span>
+                                    </div>
+                                    <div class="category-legend-row">
+                                        <div class="category-name-group">
+                                            <span class="category-color-dot" style="background: #0EA5E9;"></span>
+                                            <span>Home & Living</span>
+                                        </div>
+                                        <span class="category-percentage-val">24.6%</span>
+                                    </div>
+                                    <div class="category-legend-row">
+                                        <div class="category-name-group">
+                                            <span class="category-color-dot" style="background: #10B981;"></span>
+                                            <span>Fashion</span>
+                                        </div>
+                                        <span class="category-percentage-val">18.7%</span>
+                                    </div>
+                                    <div class="category-legend-row">
+                                        <div class="category-name-group">
+                                            <span class="category-color-dot" style="background: #F59E0B;"></span>
+                                            <span>Sports</span>
+                                        </div>
+                                        <span class="category-percentage-val">13.2%</span>
+                                    </div>
+                                    <div class="category-legend-row">
+                                        <div class="category-name-group">
+                                            <span class="category-color-dot" style="background: #EC4899;"></span>
+                                            <span>Others</span>
+                                        </div>
+                                        <span class="category-percentage-val">10.7%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ROW 3: 2 BOTTOM CARDS (RESTOCK TABLE + UPLOAD INVOICE) -->
+                    <div class="forecast-bottom-cards-grid">
+                        <!-- AI Restock Recommendations Table -->
+                        <div class="report-card-container restock-card">
+                            <div class="report-card-header">
+                                <div class="report-card-title-group">
+                                    <i data-lucide="bot"></i>
+                                    <h3>AI Restock Recommendations</h3>
+                                </div>
+                                <a href="javascript:void(0)" class="view-all-link" id="viewAllRestockBtn">View All &rarr;</a>
+                            </div>
+                            <div class="table-scroll-container">
+                                <table class="restock-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Product Name</th>
+                                            <th>Category</th>
+                                            <th>Current Stock</th>
+                                            <th>Predicted Demand <span class="sub-th">(Next 30 Days)</span></th>
+                                            <th>Recommended Restock</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="restockTableBody">
+                                        <!-- Rendered dynamically by JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Upload Invoice (From Email/Notifications) -->
+                        <div class="report-card-container upload-invoice-card">
+                            <div class="report-card-header" style="margin-bottom: 6px;">
+                                <div class="report-card-title-group">
+                                    <i data-lucide="cloud-upload"></i>
+                                    <h3>Upload Invoice (From Email/Notifications)</h3>
+                                </div>
+                            </div>
+                            <p class="invoice-upload-description">
+                                Upload invoices received via email or notifications. The system will analyze the data and update stock, purchase orders and forecasts automatically.
+                            </p>
+
+                            <!-- Dropzone -->
+                            <div class="invoice-dropzone" id="invoiceDropzone">
+                                <div class="dropzone-icon-box">
+                                    <i data-lucide="file-text"></i>
+                                </div>
+                                <span class="dropzone-main-text">Drag & drop invoice file here</span>
+                                <span class="dropzone-or-text">or</span>
+                                <button type="button" class="btn-choose-file" id="chooseFileBtn">Choose File</button>
+                                <input type="file" id="invoiceFileInput" accept=".pdf,.xls,.xlsx,.csv" style="display: none;">
+                                <span class="dropzone-support-text">Supported formats: PDF, XLS, XLSX, CSV &bull; Max size: 10MB</span>
+                            </div>
+
+                            <!-- Upload Progress (Hidden by Default) -->
+                            <div class="upload-progress-container" id="uploadProgressContainer" style="display: none;">
+                                <div class="progress-info-row">
+                                    <span class="progress-filename" id="progressFilename">uploading...</span>
+                                    <span class="progress-percent" id="progressPercent">0%</span>
+                                </div>
+                                <div class="progress-bar-track">
+                                    <div class="progress-bar-fill" id="progressBarFill"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT RAIL COLUMN (~23%) -->
+                <div class="forecasting-right-rail">
+                    <!-- Right Card 1: AI Forecasting Banner (Aligned with KPI Row) -->
+                    <div class="ai-forecast-card">
+                        <div class="ai-card-content">
+                            <div class="ai-badge-circle">
+                                <span>AI</span>
+                            </div>
+                            <div class="ai-text-group">
+                                <h4>AI Forecasting</h4>
+                                <p>Smarter predictions. Better decisions.</p>
+                            </div>
+                        </div>
+                        <button class="btn-run-forecast" id="runForecastBtn">
+                            <i data-lucide="trending-up"></i>
+                            <span>Run Forecast</span>
+                        </button>
+                    </div>
+
+                    <!-- Right Card 2: Recent Uploads (Aligned with Charts Row) -->
+                    <div class="recent-uploads-card">
+                        <div class="recent-uploads-header">
+                            <h4>Recent Uploads</h4>
+                            <a href="javascript:void(0)" class="view-all-link" id="viewAllUploadsBtn">View All &rarr;</a>
+                        </div>
+                        <div class="uploads-list" id="recentUploadsList">
+                            <!-- Populated dynamically / initialized by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Right Card 3: Automation Status (Aligned with Bottom Row) -->
+                    <div class="report-card-container automation-status-card">
+                        <div class="report-card-header" style="margin-bottom: 12px;">
+                            <div class="report-card-title-group">
+                                <i data-lucide="check-circle" style="color: #10B981;"></i>
+                                <h3>Automation Status</h3>
+                            </div>
+                        </div>
+
+                        <div class="automation-active-box">
+                            <div class="automation-status-title">
+                                <i data-lucide="check"></i>
+                                <span>System Active</span>
+                            </div>
+                            <span class="automation-status-time">Last updated: Today</span>
+                        </div>
+
+                        <div class="automation-checklist">
+                            <div class="checklist-item">
+                                <i data-lucide="check"></i>
+                                <span>Invoice processing</span>
+                            </div>
+                            <div class="checklist-item">
+                                <i data-lucide="check"></i>
+                                <span>Stock updates</span>
+                            </div>
+                            <div class="checklist-item">
+                                <i data-lucide="check"></i>
+                                <span>Forecast calculation</span>
+                            </div>
+                            <div class="checklist-item">
+                                <i data-lucide="check"></i>
+                                <span>Restock suggestions</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="forecastToast" class="forecast-toast"></div>
+
+    <!-- Forecasting JS Engine -->
+    <script src="/js/forecasting.js?v=203" defer></script>
+</body>
+</html>

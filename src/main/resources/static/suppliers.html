@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="/js/runtime-config.js?v=1"></script>
+    <script src="/js/api-config.js?v=1"></script>
+    <title>Quantix - Suppliers</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/products.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/stock.css">
+    <link rel="stylesheet" href="css/suppliers.css">
+    <style>
+        /* Specific overrides for suppliers layout matching 100% zoom reference */
+        .page-title {
+            white-space: nowrap !important;
+            font-size: 28px !important;
+            line-height: 1.2 !important;
+        }
+        
+        .page-subtitle {
+            white-space: nowrap !important;
+            font-size: 13px !important;
+            margin-top: 2px !important;
+            color: #64748b;
+        }
+        
+        .table-section {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid #f1f5f9;
+        }
+
+        html, body {
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+            height: auto !important;
+        }
+
+        .dashboard-content {
+            overflow-y: visible !important;
+            overflow-x: hidden !important;
+            height: auto !important;
+        }
+
+        .top-navbar {
+            padding: 0 24px !important;
+            height: 72px !important;
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+        }
+
+        .main-wrapper {
+            margin-top: 72px !important;
+        }
+
+        .data-table th, .data-table td {
+            padding: 12px 16px;
+            white-space: nowrap;
+        }
+    </style>
+    <link rel="stylesheet" href="/css/header.css">
+</head>
+<body class="light-mode">
+    <div id="sidebar-container"></div>
+
+    <div class="main-wrapper">
+        <!-- STANDARDIZED HEADER -->
+            <header class="top-header">
+                <div class="header-titles">
+                    <h2>Suppliers</h2>
+                    <p>Manage your suppliers and their product details.</p>
+                </div>
+                <div class="header-actions">
+                    <div class="header-search">
+                        <span class="search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+                        <input type="text" id="mainSearch" placeholder="Search suppliers...">
+                    </div>
+                    <button class="icon-btn outline" title="Filter" id="headerFilterBtn"><i class="fa-solid fa-filter"></i></button>
+                    <button class="icon-btn outline" title="Download" id="downloadBtn"><i class="fa-solid fa-download"></i></button>
+                    <button class="primary-btn" id="addSupplierBtn"><i class="fa-solid fa-plus"></i> Add Supplier</button>
+                    <button class="icon-btn outline" id="themeToggleBtn" title="Toggle Theme">
+                        <i data-lucide="sun" id="themeIcon"></i>
+                    </button>
+                    <div class="notification-wrapper">
+                        <button class="icon-btn outline" id="notifBtn" title="Notifications">
+                            <i data-lucide="bell"></i>
+                            <span class="notif-badge" id="headerNotifBadge" style="display: none;">0</span>
+                        </button>
+                        <div class="dropdown-menu notif-dropdown" id="notifDropdown">
+                            <div class="dropdown-header">
+                                <span>Notifications</span>
+                                <button type="button" class="mark-all-read-link" id="headerMarkAllRead">Mark all as read</button>
+                            </div>
+                            <div class="notif-list-container" id="headerNotifList"></div>
+                            <div class="dropdown-footer">
+                                <a href="notifications.html" class="view-all-notif-link">View All Notifications</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="profile-wrapper">
+                        <button class="profile-btn" id="profileBtn">
+                            <div class="profile-avatar"><i class="fa-solid fa-user"></i></div>
+                            <span>Admin</span>
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </button>
+                        <div class="dropdown-menu profile-dropdown" id="profileDropdown">
+                            <div class="dropdown-item"><i class="fa-regular fa-user"></i> My Profile</div>
+                            <a href="settings.html" class="dropdown-item"><i class="fa-solid fa-gear"></i> Settings</a>
+                            <div class="dropdown-divider"></div>
+                            <a href="login.html" class="dropdown-item text-danger"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+        <main class="dashboard-content">
+            <!-- Summary Cards -->
+            <div class="summary-cards">
+                <div class="card">
+                    <div class="card-icon">
+                        <i data-lucide="users"></i>
+                    </div>
+                    <div class="card-details">
+                        <span class="card-title">Total Suppliers</span>
+                        <h3 class="card-value" id="statTotalSuppliers">48</h3>
+                        <div class="card-trend">All suppliers</div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-icon">
+                        <i data-lucide="check-circle"></i>
+                    </div>
+                    <div class="card-details">
+                        <span class="card-title">Active Suppliers</span>
+                        <h3 class="card-value" id="statActiveSuppliers">42</h3>
+                        <div class="card-trend">87.5% of total</div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-icon">
+                        <i data-lucide="shopping-cart"></i>
+                    </div>
+                    <div class="card-details">
+                        <span class="card-title">Total Orders</span>
+                        <h3 class="card-value" id="statTotalOrders">256</h3>
+                        <div class="card-trend">From all suppliers</div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-icon">
+                        <i class="fa-solid fa-dollar-sign"></i>
+                    </div>
+                    <div class="card-details">
+                        <span class="card-title">Total Spent</span>
+                        <h3 class="card-value" id="statTotalSpent">$1,245,870</h3>
+                        <div class="card-trend">This year</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">
+                        <i data-lucide="clock"></i>
+                    </div>
+                    <div class="card-details">
+                        <span class="card-title">Pending Orders</span>
+                        <h3 class="card-value" id="statPendingOrders">18</h3>
+                        <div class="card-trend">Awaiting delivery</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table Section -->
+            <div class="table-section" id="tableSection">
+                <div class="table-header" style="display: flex; justify-content: flex-start; align-items: center; gap: 24px; margin-bottom: 20px;">
+                    <h2 style="font-size: 16px; font-weight: 600; color: #1e293b; margin: 0; white-space: nowrap;">Suppliers List</h2>
+                    
+                    <div class="table-filters" style="display: flex; align-items: center; gap: 12px; margin-left: auto;">
+                        <div class="table-search-box" style="position: relative; width: 240px;">
+                            <span class="search-icon" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #94A3B8; display: flex; align-items: center; justify-content: center;"><i data-lucide="search" style="width: 14px; height: 14px;"></i></span>
+                            <input type="text" id="tableSearch" placeholder="Search supplier..." style="width: 100%; padding: 8px 16px 8px 36px; border: 1px solid #E2E8F0; border-radius: 8px; font-size: 12px; outline: none; box-sizing: border-box;">
+                        </div>
+                        <select class="custom-select" id="statusFilter" style="padding: 8px 32px 8px 12px; border: 1px solid #E2E8F0; border-radius: 8px; font-size: 12px; color: #475569; outline: none; appearance: none; background: white url('data:image/svg+xml;charset=UTF-8,%3csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%2394A3B8\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3e%3cpolyline points=\'6 9 12 15 18 9\'%3e%3c/polyline%3e%3c/svg%3e') no-repeat right 10px center; background-size: 12px; cursor: pointer; min-width: 130px;">
+                            <option value="">All Status</option>
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+                        <select class="custom-select" id="catFilter" style="padding: 8px 32px 8px 12px; border: 1px solid #E2E8F0; border-radius: 8px; font-size: 12px; color: #475569; outline: none; appearance: none; background: white url('data:image/svg+xml;charset=UTF-8,%3csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%2394A3B8\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3e%3cpolyline points=\'6 9 12 15 18 9\'%3e%3c/polyline%3e%3c/svg%3e') no-repeat right 10px center; background-size: 12px; cursor: pointer; min-width: 150px;">
+                            <option value="">All Categories</option>
+                            <option value="Electronics">Electronics</option>
+                            <option value="Office Supplies">Office Supplies</option>
+                            <option value="Furniture">Furniture</option>
+                            <option value="IT Equipment">IT Equipment</option>
+                            <option value="Raw Materials">Raw Materials</option>
+                            <option value="Packaging">Packaging</option>
+                        </select>
+                        <button class="secondary-btn" id="resetFiltersBtn" style="padding: 8px 16px; border: 1px solid #E2E8F0; border-radius: 8px; background: white; font-size: 12px; font-weight: 500; cursor: pointer; color: #475569; white-space: nowrap;">Reset</button>
+                    </div>
+                </div>
+                
+                <div class="table-container" style="overflow-x: auto;">
+                    <table class="data-table" style="width: 100%; border-collapse: collapse; font-size: 12px;">
+                        <thead>
+                            <tr style="border-bottom: 1px solid #e2e8f0; color: #0f172a; font-weight: 600; text-align: left;">
+                                <th style="padding: 12px 0 12px 16px;">Supplier</th>
+                                <th>Contact Person</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Category</th>
+                                <th>Total Orders</th>
+                                <th>Total Spent</th>
+                                <th>Status</th>
+                                <th>Last Order</th>
+                                <th style="text-align: right; padding-right: 16px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="suppliersTableBody">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="table-pagination" style="display: flex; justify-content: space-between; align-items: center; padding: 20px 0 0; border-top: 1px solid #e2e8f0; margin-top: 20px;">
+                    <span class="pagination-info" id="paginationInfo" style="font-size: 12px; color: #64748B;">Showing 1 to 8 of 48 items</span>
+                    <div class="pagination-controls" style="display: flex; align-items: center; gap: 4px;">
+                        <!-- controls populated by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Charts Grid -->
+            <div class="bottom-charts">
+                <!-- Suppliers by Status -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Suppliers by Status</h3>
+                    </div>
+                    <div class="donut-container">
+                        <div class="donut-chart">
+                            <div class="donut-inner">
+                                <span class="number">48</span>
+                                <span class="label">Total Suppliers</span>
+                            </div>
+                        </div>
+                        <div class="donut-legend">
+                            <div class="legend-item">
+                                <div class="legend-dot active"></div>
+                                <span>Active</span>
+                                <span class="legend-value">42 (87.5%)</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-dot inactive"></div>
+                                <span>Inactive</span>
+                                <span class="legend-value">6 (12.5%)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Top Supplier Categories -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Top Supplier Categories</h3>
+                        <a href="#">View All</a>
+                    </div>
+                    <div class="list-chart">
+                        <div class="list-chart-item">
+                            <div class="label"><i data-lucide="cpu" class="icon-electronics"></i> Electronics</div>
+                            <div class="list-chart-bar-container"><div class="list-chart-bar bar-purple" style="width: 33.3%"></div></div>
+                            <div class="list-chart-value">16 (33.3%)</div>
+                        </div>
+                        <div class="list-chart-item">
+                            <div class="label"><i data-lucide="paperclip" class="icon-office"></i> Office Supplies</div>
+                            <div class="list-chart-bar-container"><div class="list-chart-bar bar-orange" style="width: 25.0%"></div></div>
+                            <div class="list-chart-value">12 (25.0%)</div>
+                        </div>
+                        <div class="list-chart-item">
+                            <div class="label"><i data-lucide="sofa" class="icon-furniture"></i> Furniture</div>
+                            <div class="list-chart-bar-container"><div class="list-chart-bar bar-blue" style="width: 16.7%"></div></div>
+                            <div class="list-chart-value">8 (16.7%)</div>
+                        </div>
+                        <div class="list-chart-item">
+                            <div class="label"><i data-lucide="laptop" class="icon-it"></i> IT Equipment</div>
+                            <div class="list-chart-bar-container"><div class="list-chart-bar bar-green" style="width: 12.5%"></div></div>
+                            <div class="list-chart-value">6 (12.5%)</div>
+                        </div>
+                        <div class="list-chart-item">
+                            <div class="label"><i data-lucide="package-open" class="icon-raw"></i> Raw Materials</div>
+                            <div class="list-chart-bar-container"><div class="list-chart-bar bar-green" style="width: 8.3%"></div></div>
+                            <div class="list-chart-value">4 (8.3%)</div>
+                        </div>
+                        <div class="list-chart-item">
+                            <div class="label"><i data-lucide="box" class="icon-packaging"></i> Packaging</div>
+                            <div class="list-chart-bar-container"><div class="list-chart-bar bar-pink" style="width: 4.2%"></div></div>
+                            <div class="list-chart-value">2 (4.2%)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Top Suppliers by Spend -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Top Suppliers by Spend</h3>
+                        <a href="#">View All</a>
+                    </div>
+                    <div class="list-chart" id="topSpendList">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Recent Supplier Orders -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Recent Supplier Orders</h3>
+                        <a href="#">View All</a>
+                    </div>
+                    <div class="recent-orders-list">
+                        <div class="recent-order-item">
+                            <div class="order-company">
+                                <div class="order-logo supplier-logo gl">GL</div>
+                                <span>Global Supplies Co.</span>
+                            </div>
+                            <div class="order-id">PO-2025-0618</div>
+                            <div class="order-amount">$12,450</div>
+                            <div class="status-pill status-pending-order">Pending</div>
+                        </div>
+                        <div class="recent-order-item">
+                            <div class="order-company">
+                                <div class="order-logo supplier-logo pt">PT</div>
+                                <span>Prime Traders Ltd.</span>
+                            </div>
+                            <div class="order-id">PO-2025-0617</div>
+                            <div class="order-amount">$8,750</div>
+                            <div class="status-pill status-shipped">Shipped</div>
+                        </div>
+                        <div class="recent-order-item">
+                            <div class="order-company">
+                                <div class="order-logo supplier-logo sf">RS</div>
+                                <span>Recent Supplier</span>
+                            </div>
+                            <div class="order-id">PO-2025-0616</div>
+                            <div class="order-amount">$15,230</div>
+                            <div class="status-pill status-delivered">Delivered</div>
+                        </div>
+                        <div class="recent-order-item">
+                            <div class="order-company">
+                                <div class="order-logo supplier-logo nw">NW</div>
+                                <span>NorthWest Distributors</span>
+                            </div>
+                            <div class="order-id">PO-2025-0615</div>
+                            <div class="order-amount">$6,800</div>
+                            <div class="status-pill status-pending-order">Pending</div>
+                        </div>
+                        <div class="recent-order-item">
+                            <div class="order-company">
+                                <div class="order-logo supplier-logo sb">SB</div>
+                                <span>SmartBuy Solutions</span>
+                            </div>
+                            <div class="order-id">PO-2025-0614</div>
+                            <div class="order-amount">$9,900</div>
+                            <div class="status-pill status-shipped">Shipped</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ADD/EDIT MODAL -->
+    <div class="modal" id="supplierModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Add Supplier</h3>
+                <button class="close-btn" id="closeModal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="supplierForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Supplier Name</label>
+                            <input type="text" id="sName" placeholder="Enter supplier name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Contact Person</label>
+                            <input type="text" id="sContact" placeholder="Enter contact person" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="sEmail" placeholder="Enter email address" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Phone</label>
+                            <input type="text" id="sPhone" placeholder="Enter phone number" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Category</label>
+                            <select id="sCategory" required>
+                                <option value="Electronics">Electronics</option>
+                                <option value="Office Supplies">Office Supplies</option>
+                                <option value="Furniture">Furniture</option>
+                                <option value="IT Equipment">IT Equipment</option>
+                                <option value="Raw Materials">Raw Materials</option>
+                                <option value="Packaging">Packaging</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Status</label>
+                            <select id="sStatus" required>
+                                <option value="Active">Active</option>
+                                <option value="Inactive">Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" id="cancelModal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- VIEW SIDE PANEL -->
+    <div class="side-panel" id="viewPanel">
+        <div class="panel-header">
+            <h3>Supplier Details</h3>
+            <button class="close-btn" id="closePanel"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="panel-body" id="panelBody">
+            <!-- Content filled by JS -->
+        </div>
+    </div>
+    <div class="panel-overlay" id="panelOverlay"></div>
+
+    <!-- DELETE CONFIRMATION MODAL -->
+    <div class="modal" id="deleteModal">
+        <div class="modal-content delete-content">
+            <div class="delete-icon-wrapper">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <h3>Delete Supplier</h3>
+            <p>Are you sure you want to delete this supplier? This action cannot be undone.</p>
+            <div class="modal-footer justify-center">
+                <button class="btn btn-secondary" id="cancelDelete">Cancel</button>
+                <button class="btn btn-danger" id="confirmDelete">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="/js/sidebar-loader.js?v=103"></script>
+    <script src="js/suppliers.js?v=5"></script>
+</body>
+</html>
